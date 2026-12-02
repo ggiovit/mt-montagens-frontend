@@ -1,1 +1,160 @@
-<p>agenda works!</p>
+<section class="agenda-page">
+  <div class="page-heading">
+    <div class="heading-title">
+      <span class="heading-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 10h18"/>
+        </svg>
+      </span>
+      <div><h1>Agenda</h1><p>Organize os atendimentos e acompanhe os compromissos.</p></div>
+    </div>
+    <a class="btn btn-primary" routerLink="/servicos/novo"><span aria-hidden="true">＋</span> Novo agendamento</a>
+  </div>
+
+  @if (mensagem) {
+    <div class="success-banner" role="status">
+      <span>{{ mensagem }}</span>
+      <button type="button" (click)="mensagem = ''" aria-label="Dispensar mensagem">×</button>
+    </div>
+  }
+
+  <div class="agenda-grid">
+    <aside class="agenda-sidebar" aria-label="Calendário e legenda">
+      <section class="calendar-card" aria-label="Calendário mensal">
+        <div class="calendar-toolbar">
+          <button type="button" (click)="mudarMes(-1)" aria-label="Mês anterior">‹</button>
+          <strong>{{ tituloMes }}</strong>
+          <button type="button" (click)="mudarMes(1)" aria-label="Próximo mês">›</button>
+        </div>
+        <div class="calendar-grid">
+          @for (nome of diasSemana; track nome) {
+            <span class="weekday">{{ nome }}</span>
+          }
+          @for (dia of diasCalendario; track dia.data) {
+            <button type="button"
+              class="calendar-day"
+              [class.outside]="!dia.mesAtual"
+              [class.selected]="dia.selecionado"
+              [class.today]="dia.hoje"
+              [attr.aria-pressed]="dia.selecionado"
+              [attr.aria-label]="dia.numero + ' de ' + tituloMes + ', ' + dia.compromissos + ' compromissos'"
+              (click)="selecionarDia(dia.data)">
+              <span>{{ dia.numero }}</span>
+              @if (dia.compromissos) {
+                <i class="day-dot" aria-hidden="true"></i>
+              }
+            </button>
+          }
+        </div>
+        <div class="calendar-footer">
+          <button type="button" (click)="selecionarDia(hojeISO)" class="today-button">Hoje</button>
+          <span><span class="dot-key" aria-hidden="true"></span> Dia com atendimento</span>
+        </div>
+      </section>
+
+      <section class="legend-card">
+        <h2>Legenda de status</h2>
+        @for (item of legenda; track item.status) {
+          <div class="legend-row">
+            <span class="legend-dot" [class]="'legend-dot ' + item.status" aria-hidden="true"></span>
+            <div><strong>{{ item.nome }}</strong><small>{{ item.descricao }}</small></div>
+          </div>
+        }
+      </section>
+    </aside>
+
+    <section class="day-panel" aria-label="Atendimentos do dia selecionado">
+      <div class="day-heading">
+        <div class="day-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 10h18"/></svg>
+          <h2>{{ tituloDia }}</h2>
+        </div>
+        <span class="count-label">{{ atendimentosDoDia.length }} {{ atendimentosDoDia.length === 1 ? 'agendamento' : 'agendamentos' }}</span>
+      </div>
+
+      <div class="appointment-list">
+        @for (servico of atendimentosDoDia; track servico.id) {
+          <article class="appointment-card" [class]="'appointment-card ' + statusVisual(servico)">
+            <div class="time-box">
+              <span>{{ hora(servico.dataInicio) }}</span>
+              @if (servico.dataFim && servico.dataFim.slice(0, 10) === dataSelecionada) {
+                <small>{{ hora(servico.dataFim) }}</small>
+              }
+            </div>
+
+            <div class="appointment-details">
+              <strong>{{ cliente(servico) }}</strong>
+              <div>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                <span>{{ endereco(servico) }}</span>
+              </div>
+              <div>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m14 7 3-3 3 3-3 3M4 20l9-9M5 4l15 15"/></svg>
+                <span>{{ servico.titulo }}</span>
+              </div>
+            </div>
+
+            <span class="status-pill" [class]="'status-pill ' + statusVisual(servico)">{{ rotuloStatus(servico) }}</span>
+            <div class="actions">
+              <button type="button" class="actions-button"
+                [attr.aria-label]="'Opções para ' + cliente(servico)"
+                [attr.aria-expanded]="menuAberto === servico.id"
+                (click)="alternarMenu(servico.id)">⋮</button>
+
+              @if (menuAberto === servico.id) {
+                <div class="actions-menu">
+                  <a [routerLink]="['/servicos', servico.id, 'editar']">Ver ou editar serviço</a>
+                  @if (servico.status !== 'cancelado' && servico.status !== 'concluido') {
+                    <button type="button" (click)="iniciarReagendamento(servico)">Reagendar</button>
+                    @if (servico.status === 'agendado') {
+                      <button type="button" (click)="atualizarStatus(servico, 'em_andamento')">Iniciar atendimento</button>
+                    }
+                    <button type="button" (click)="atualizarStatus(servico, 'concluido')">Marcar como concluído</button>
+                    <button type="button" class="danger" (click)="iniciarCancelamento(servico)">Cancelar atendimento</button>
+                  }
+                </div>
+              }
+            </div>
+          </article>
+        } @empty {
+          <div class="empty-day">
+            <span aria-hidden="true">▦</span>
+            <h3>Nenhum atendimento nesta data</h3>
+            <p>Selecione outro dia ou cadastre um novo agendamento.</p>
+            <a routerLink="/servicos/novo">Novo agendamento</a>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+
+  @if (reagendando; as servico) {
+    <section class="inline-panel" aria-labelledby="reagendar-titulo">
+      <div class="panel-heading">
+        <div><h2 id="reagendar-titulo">Reagendar atendimento</h2><p>{{ cliente(servico) }} — {{ servico.titulo }}</p></div>
+        <button type="button" class="close-action" (click)="fecharAcoes()" aria-label="Fechar reagendamento">×</button>
+      </div>
+      <div class="reschedule-fields">
+        <label>Nova data e horário <input type="datetime-local" [(ngModel)]="inicioReagendado" required></label>
+        <label>Término previsto (opcional) <input type="datetime-local" [(ngModel)]="fimReagendado"></label>
+      </div>
+      @if (erroReagendamento) { <p class="field-error" role="alert">{{ erroReagendamento }}</p> }
+      <div class="panel-buttons">
+        <button type="button" class="btn btn-outline" (click)="fecharAcoes()">Cancelar</button>
+        <button type="button" class="btn btn-primary" (click)="salvarReagendamento()">Confirmar reagendamento</button>
+      </div>
+    </section>
+  }
+
+  @if (cancelando; as servico) {
+    <section class="inline-panel cancellation" aria-labelledby="cancelamento-titulo">
+      <div class="panel-heading"><div><h2 id="cancelamento-titulo">Cancelar o atendimento de {{ cliente(servico) }}?</h2><p>O atendimento ficará como cancelado e continuará no histórico.</p></div></div>
+      <div class="panel-buttons">
+        <button type="button" class="btn btn-outline" (click)="fecharAcoes()">Voltar</button>
+        <button type="button" class="btn btn-danger" (click)="confirmarCancelamento()">Sim, cancelar atendimento</button>
+      </div>
+    </section>
+  }
+
+  <p class="demo-note">Modo de demonstração: a agenda utiliza os serviços armazenados neste navegador, sem conexão com o MongoDB.</p>
+</section>
