@@ -1,5 +1,6 @@
 <section class="clientes-page">
   <div class="page-heading">
+    <div class="heading-title">
     <div class="heading-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="9" cy="7" r="3.2"/><path d="M2.5 20v-2.1a6.5 6.5 0 0 1 13 0V20H2.5Z"/><path d="M16 4.5a3 3 0 0 1 0 5.8M18 13a5.5 5.5 0 0 1 3.5 5.2V20H18"/>
@@ -9,6 +10,11 @@
       <h1>Clientes</h1>
       <p>Gerencie os clientes da MT Montagens.</p>
     </div>
+    </div>
+    <a class="btn btn-primary" routerLink="/clientes/novo">
+      <span class="plus-icon" aria-hidden="true">+</span>
+      Novo cliente
+    </a>
   </div>
 
   <div class="toolbar">
@@ -26,10 +32,6 @@
         autocomplete="off"
       />
     </label>
-    <a class="btn btn-primary" routerLink="/clientes/novo">
-      <span class="plus-icon" aria-hidden="true">+</span>
-      Novo cliente
-    </a>
   </div>
 
   <div class="table-card">

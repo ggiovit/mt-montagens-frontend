@@ -68,3 +68,10 @@ dl { display:grid; grid-template-columns:140px 1fr; gap:12px; font-size:13px; }d
 button:focus-visible,a:focus-visible,select:focus-visible { outline:3px solid #A83D10; outline-offset:2px; }
 @media(max-width:850px) { .page-heading { align-items:flex-start; flex-direction:column; } .page-heading h1 { font-size:25px; } .filters-card { align-items:flex-start; } }
 @media(max-width:520px) { .table-footer { flex-direction:column; align-items:flex-start; } .details-dialog dl { grid-template-columns:1fr; gap:4px; } .details-dialog dd { margin-bottom:9px; } .modal-actions { flex-wrap:wrap; } }
+
+/* Cabeçalho alinhado com a página Clientes */
+.page-heading { min-height:56px; margin-bottom:26px; }
+.heading-icon { width:56px; height:56px; flex:0 0 56px; }
+.heading-icon svg { width:30px; height:30px; }
+.page-heading .btn { height:44px; min-height:44px; padding:10px 20px; flex-shrink:0; }
+@media(min-width:851px) { .page-heading { align-items:center; flex-direction:row; } }

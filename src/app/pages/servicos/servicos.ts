@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ClientesStore } from '../clientes/clientes-store.service';
 import { Servico, ServicosStore, StatusServico } from './servicos-store.service';
+import { BuscaGlobalService } from '../../services/busca-global.service';
 
 @Component({
   selector: 'app-servicos',
@@ -13,6 +14,7 @@ import { Servico, ServicosStore, StatusServico } from './servicos-store.service'
 })
 export class Servicos {
   readonly store = inject(ServicosStore);
+  readonly buscaGlobal = inject(BuscaGlobalService);
   readonly clientesStore = inject(ClientesStore);
   readonly itensPorPagina = 5;
   readonly statusOptions: { value: StatusServico; label: string }[] = [
@@ -22,7 +24,8 @@ export class Servicos {
     { value: 'cancelado', label: 'Cancelado' }
   ];
 
-  busca = '';
+  get busca(): string { return this.buscaGlobal.termo(); }
+  set busca(termo: string) { this.buscaGlobal.definir(termo); this.mudarFiltro(); }
   filtroStatus: 'todos' | StatusServico = 'todos';
   periodo: 'todos' | 'semana' | 'mes' = 'todos';
   paginaAtual = 1;

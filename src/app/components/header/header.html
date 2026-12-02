@@ -1,7 +1,8 @@
 <header class="header">
 
   <!-- Barra de pesquisa -->
-  <div class="search-container" role="search">
+  <div class="header-search" role="search">
+    <div class="search-container">
 
     <lucide-icon
       [img]="searchIcon"
@@ -15,8 +16,38 @@
       class="search-input"
       placeholder="Buscar serviço, cliente ou tipo..."
       aria-label="Buscar serviço, cliente ou tipo"
-      autocomplete="off">
+      autocomplete="off"
+      [ngModel]="buscaGlobal.termo()"
+      (ngModelChange)="alterarPesquisa($event)"
+      (focus)="resultadosAbertos = !!buscaGlobal.termo().trim()"
+      (keydown.enter)="buscarComEnter()"
+      (keydown.escape)="resultadosAbertos = false">
+    </div>
 
+    @if (resultadosAbertos && buscaGlobal.termo().trim()) {
+      <div class="search-results" aria-label="Resultados da pesquisa">
+        @if (clientesEncontrados.length) {
+          <span class="results-heading">Clientes</span>
+          @for (cliente of clientesEncontrados; track cliente.id) {
+            <button type="button" class="search-result" (click)="irParaResultados('/clientes')">
+              <strong>{{ cliente.nome }}</strong><small>{{ cliente.telefone }}</small>
+            </button>
+          }
+        }
+        @if (servicosEncontrados.length) {
+          <span class="results-heading">Serviços</span>
+          @for (servico of servicosEncontrados; track servico.id) {
+            <button type="button" class="search-result" (click)="irParaResultados('/servicos')">
+              <strong>{{ servico.titulo }}</strong>
+              <small>{{ clientesStore.encontrar(servico.clienteId)?.nome ?? 'Cliente não encontrado' }}</small>
+            </button>
+          }
+        }
+        @if (!clientesEncontrados.length && !servicosEncontrados.length) {
+          <p class="search-empty">Nenhum cliente ou serviço encontrado.</p>
+        }
+      </div>
+    }
   </div>
 
   <!-- Notificações e perfil -->

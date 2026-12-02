@@ -66,3 +66,14 @@ tbody tr:last-child td { border-bottom: none; }
   .details-dialog dl { grid-template-columns: 1fr; gap: 5px; }
   .details-dialog dd { margin-bottom: 12px; }
 }
+
+/* Padrão visual compartilhado com Serviços */
+.page-heading { justify-content:space-between; gap:16px; min-height:56px; margin-bottom:26px; }
+.heading-title { display:flex; align-items:center; gap:15px; min-width:0; }
+.heading-icon { width:56px; height:56px; flex:0 0 56px; }
+.heading-icon svg { width:30px; height:30px; }
+.page-heading h1 { font-size:30px; }
+.page-heading .btn { height:44px; min-height:44px; background:#B34A19; border-radius:9px; padding:10px 20px; flex-shrink:0; }
+.page-heading .btn:hover { background:#983C12; }
+.toolbar { justify-content:flex-start; }
+@media(max-width:680px) { .page-heading { flex-wrap:wrap; } .page-heading .btn { margin-left:71px; } }
