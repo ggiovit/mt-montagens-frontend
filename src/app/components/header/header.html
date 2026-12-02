@@ -14,8 +14,8 @@
     <input
       type="search"
       class="search-input"
-      placeholder="Buscar clientes, serviços ou recebimentos..."
-      aria-label="Buscar clientes, serviços ou recebimentos"
+      placeholder="Buscar páginas, clientes, serviços ou recebimentos..."
+      aria-label="Buscar páginas, clientes, serviços ou recebimentos"
       autocomplete="off"
       [ngModel]="buscaGlobal.termo()"
       (ngModelChange)="alterarPesquisa($event)"
@@ -26,6 +26,14 @@
 
     @if (resultadosAbertos && buscaGlobal.termo().trim()) {
       <div class="search-results" aria-label="Resultados da pesquisa">
+        @if (paginasEncontradas.length) {
+          <span class="results-heading">Páginas</span>
+          @for (pagina of paginasEncontradas; track pagina.rota) {
+            <button type="button" class="search-result" (click)="irParaResultados(pagina.rota)">
+              <strong>{{ pagina.nome }}</strong><small>Acessar página</small>
+            </button>
+          }
+        }
         @if (clientesEncontrados.length) {
           <span class="results-heading">Clientes</span>
           @for (cliente of clientesEncontrados; track cliente.id) {
@@ -52,8 +60,17 @@
             </button>
           }
         }
-        @if (!clientesEncontrados.length && !servicosEncontrados.length && !recebimentosEncontrados.length) {
-          <p class="search-empty">Nenhum cliente, serviço ou recebimento encontrado.</p>
+        @if (agendamentosEncontrados.length && !paginasEncontradas.length) {
+          <span class="results-heading">Agenda</span>
+          @for (agendamento of agendamentosEncontrados; track agendamento.id) {
+            <button type="button" class="search-result" (click)="irParaAgendamento(agendamento.dataInicio)">
+              <strong>{{ agendamento.titulo }}</strong>
+              <small>{{ clientesStore.encontrar(agendamento.clienteId)?.nome ?? 'Cliente não encontrado' }} · {{ agendamento.dataInicio.slice(0, 10) }}</small>
+            </button>
+          }
+        }
+        @if (!paginasEncontradas.length && !clientesEncontrados.length && !servicosEncontrados.length && !recebimentosEncontrados.length && !agendamentosEncontrados.length) {
+          <p class="search-empty">Nenhuma página, cliente, serviço, agendamento ou recebimento encontrado.</p>
         }
       </div>
     }

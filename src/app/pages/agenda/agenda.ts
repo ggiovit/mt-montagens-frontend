@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ClientesStore } from '../clientes/clientes-store.service';
 import { Servico, ServicosStore, StatusServico } from '../servicos/servicos-store.service';
 
@@ -22,6 +22,7 @@ interface DiaCalendario {
 })
 export class Agenda {
   readonly servicosStore = inject(ServicosStore);
+  private readonly route = inject(ActivatedRoute);
   private readonly clientesStore = inject(ClientesStore);
   readonly diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   readonly legenda = [
@@ -42,6 +43,19 @@ export class Agenda {
   fimReagendado = '';
   erroReagendamento = '';
   mensagem = '';
+
+  constructor() {
+    this.route.queryParamMap.subscribe(params => {
+      const data = params.get('data');
+      if (data && /^\d{4}-\d{2}-\d{2}$/.test(data)) {
+        const [ano, mes, dia] = data.split('-').map(Number);
+        const valida = new Date(ano, mes - 1, dia);
+        if (valida.getFullYear() === ano && valida.getMonth() === mes - 1 && valida.getDate() === dia) {
+          this.selecionarDia(data);
+        }
+      }
+    });
+  }
 
   get hojeISO(): string { return this.paraISO(this.hoje); }
 

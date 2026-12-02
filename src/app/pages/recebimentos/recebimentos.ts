@@ -3,7 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ClientesStore } from '../clientes/clientes-store.service';
 import { ServicosStore } from '../servicos/servicos-store.service';
-import { BuscaGlobalService } from '../../services/busca-global.service';
 import { Recebimento, RecebimentosStore, StatusRecebimento, FormaPagamento } from './recebimentos-store.service';
 
 @Component({
@@ -15,7 +14,6 @@ import { Recebimento, RecebimentosStore, StatusRecebimento, FormaPagamento } fro
 })
 export class Recebimentos {
   readonly store = inject(RecebimentosStore);
-  readonly buscaGlobal = inject(BuscaGlobalService);
   private readonly servicosStore = inject(ServicosStore);
   private readonly clientesStore = inject(ClientesStore);
 
@@ -33,17 +31,7 @@ export class Recebimentos {
       .filter(item =>
         (this.filtroStatus === 'todos' || item.status === this.filtroStatus) &&
         (!this.dataInicio || item.data >= this.dataInicio) &&
-        (!this.dataFim || item.data <= this.dataFim) &&
-        (!this.buscaGlobal.termo().trim() || this.buscaGlobal.corresponde([
-          this.nomeCliente(item),
-          this.nomeServico(item),
-          this.formaTexto(item.formaPagamento),
-          this.statusTexto(item.status),
-          this.dinheiro(item.valor),
-          item.data,
-          this.dataFormatada(item.data),
-          item.observacoes
-        ])))
+        (!this.dataFim || item.data <= this.dataFim))
       .sort((a, b) => b.data.localeCompare(a.data));
   }
 
