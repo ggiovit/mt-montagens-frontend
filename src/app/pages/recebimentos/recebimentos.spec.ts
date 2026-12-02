@@ -1,21 +1,12 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Recebimentos } from './recebimentos';
 
 describe('Recebimentos', () => {
-  let component: Recebimentos;
-  let fixture: ComponentFixture<Recebimentos>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Recebimentos],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(Recebimentos);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('exibe o módulo de recebimentos', async () => {
+    await TestBed.configureTestingModule({ imports: [Recebimentos], providers: [provideRouter([])] }).compileComponents();
+    const fixture = TestBed.createComponent(Recebimentos);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Recebimentos');
   });
 });
