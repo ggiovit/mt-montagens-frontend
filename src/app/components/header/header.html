@@ -1,5 +1,25 @@
 <header class="header">
 
+  <!-- Barra de pesquisa -->
+  <div class="search-container" role="search">
+
+    <lucide-icon
+      [img]="searchIcon"
+      [size]="19"
+      [strokeWidth]="1.8"
+      aria-hidden="true">
+    </lucide-icon>
+
+    <input
+      type="search"
+      class="search-input"
+      placeholder="Buscar serviço, cliente ou tipo..."
+      aria-label="Buscar serviço, cliente ou tipo"
+      autocomplete="off">
+
+  </div>
+
+  <!-- Notificações e perfil -->
   <div class="header-actions">
 
     <!-- Notificações -->

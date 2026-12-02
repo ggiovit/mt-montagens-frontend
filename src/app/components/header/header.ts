@@ -6,7 +6,8 @@ import {
   Bell,
   UserRound,
   ChevronDown,
-  LogOut
+  LogOut,
+  Search
 } from 'lucide-angular';
 
 @Component({
@@ -22,6 +23,7 @@ export class Header {
   readonly userIcon = UserRound;
   readonly arrowIcon = ChevronDown;
   readonly logoutIcon = LogOut;
+  readonly searchIcon = Search;
 
   menuAberto = false;
 
