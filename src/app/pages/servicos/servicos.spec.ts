@@ -1,21 +1,12 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Servicos } from './servicos';
 
 describe('Servicos', () => {
-  let component: Servicos;
-  let fixture: ComponentFixture<Servicos>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [Servicos],
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(Servicos);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('should render the services page', async () => {
+    await TestBed.configureTestingModule({ imports: [Servicos], providers: [provideRouter([])] }).compileComponents();
+    const fixture = TestBed.createComponent(Servicos);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Serviços');
   });
 });
