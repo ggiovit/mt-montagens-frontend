@@ -1,1 +1,236 @@
-<p>dashboard works!</p>
+
+<section class="dashboard">
+
+  <!-- Título -->
+  <div class="titulo-pagina">
+    <h1>Dashboard</h1>
+    <p>Visão geral das operações da MT Montagens.</p>
+  </div>
+
+  <!-- Banner -->
+  <section class="banner-boas-vindas">
+    <div class="texto-banner">
+      <h2>Bem-vindo(a) à MT Montagens!</h2>
+      <p>
+        Gerencie clientes, serviços, agenda e recebimentos
+        em um só lugar.
+      </p>
+    </div>
+
+    <div class="icone-banner">
+      <svg viewBox="0 0 24 24" width="125" fill="none"
+        stroke="currentColor" stroke-width="1.3"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="m14.7 6.3 3 3"/>
+        <path d="M5 21l-2-2 9.6-9.6a6 6 0 0 0 8-8l-4 4-3-3 4-4a6 6 0 0 0-8 8L0 17.4"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Cards de resumo -->
+  <section class="resumo-cards">
+
+    <article class="card-resumo">
+      <div class="icone-card">
+        <svg viewBox="0 0 24 24" width="43" fill="none"
+          stroke="currentColor" stroke-width="1.8">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+
+      <div class="informacao-card">
+        <span>Clientes</span>
+        <strong>{{ resumo.clientes ?? '—' }}</strong>
+      </div>
+    </article>
+
+    <article class="card-resumo">
+      <div class="icone-card">
+        <svg viewBox="0 0 24 24" width="43" fill="none"
+          stroke="currentColor" stroke-width="1.8">
+          <path d="m14.7 6.3 3 3"/>
+          <path d="M5 21l-2-2 9.6-9.6a6 6 0 0 0 8-8l-4 4-3-3 4-4a6 6 0 0 0-8 8L0 17.4"/>
+        </svg>
+      </div>
+
+      <div class="informacao-card">
+        <span>Serviços</span>
+        <strong>{{ resumo.servicos ?? '—' }}</strong>
+      </div>
+    </article>
+
+    <article class="card-resumo">
+      <div class="icone-card">
+        <svg viewBox="0 0 24 24" width="43" fill="none"
+          stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="4" width="18" height="17" rx="2"/>
+          <path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+      </div>
+
+      <div class="informacao-card">
+        <span>Agendamentos (semana)</span>
+        <strong>{{ resumo.agendamentosSemana ?? '—' }}</strong>
+      </div>
+    </article>
+
+    <article class="card-resumo">
+      <div class="icone-card destaque">
+        <svg viewBox="0 0 24 24" width="43" fill="none"
+          stroke="currentColor" stroke-width="1.8">
+          <ellipse cx="12" cy="5" rx="9" ry="3"/>
+          <path d="M3 5v5c0 1.7 4 3 9 3"/>
+          <path d="M21 5v5"/>
+          <path d="M3 10v5c0 1.7 4 3 9 3"/>
+          <path d="M21 10v5"/>
+          <ellipse cx="12" cy="15" rx="9" ry="3"/>
+          <path d="M21 15v4c0 1.7-4 3-9 3s-9-1.3-9-3v-4"/>
+        </svg>
+      </div>
+
+      <div class="informacao-card">
+        <span>Recebimentos (mês)</span>
+        <strong>
+          {{ resumo.recebimentosMes !== null
+            ? (resumo.recebimentosMes | currency:'BRL')
+            : '—' }}
+        </strong>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- Painéis inferiores -->
+  <section class="painel-inferior">
+
+    <!-- Próximos agendamentos -->
+    <article class="painel">
+
+      <div class="cabecalho-painel">
+        <div class="titulo-painel">
+          <svg viewBox="0 0 24 24" width="29" fill="none"
+            stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="4" width="18" height="17" rx="2"/>
+            <path d="M16 2v4M8 2v4M3 10h18"/>
+          </svg>
+
+          <h2>Próximos agendamentos</h2>
+        </div>
+
+        <a routerLink="/agenda" class="link-painel">
+          Ver agenda →
+        </a>
+      </div>
+
+      <div class="lista-agendamentos">
+
+        @for (item of agendamentos; track item.id) {
+
+          <div class="item-agendamento">
+
+            <div class="data-agendamento">
+              <span>{{ item.data | date:'EEE' }}</span>
+              <strong>{{ item.data | date:'dd' }}</strong>
+            </div>
+
+            <div class="detalhes-agendamento">
+              <strong>{{ item.servico }}</strong>
+
+              <span class="nome-cliente">
+                {{ item.cliente }}
+              </span>
+            </div>
+
+            <div class="horario-agendamento">
+              <span>{{ item.horario }}</span>
+            </div>
+
+            <span class="status-agendamento">
+              {{ item.status }}
+            </span>
+
+          </div>
+
+        } @empty {
+
+          <div class="mensagem-vazia">
+            <p>Nenhum agendamento disponível.</p>
+          </div>
+
+        }
+
+      </div>
+    </article>
+
+    <!-- Atividades recentes -->
+    <article class="painel">
+
+      <div class="cabecalho-painel">
+        <div class="titulo-painel">
+          <svg viewBox="0 0 24 24" width="30" fill="none"
+            stroke="currentColor" stroke-width="1.8">
+            <path d="M8 6h13M8 12h13M8 18h13"/>
+            <path d="M3 6h.01M3 12h.01M3 18h.01"/>
+          </svg>
+
+          <h2>Atividades recentes</h2>
+        </div>
+      </div>
+
+      <div class="lista-atividades">
+
+        @for (item of atividades; track item.id) {
+
+          <div class="item-atividade">
+
+            <div class="icone-atividade">
+              @switch (item.tipo) {
+
+                @case ('cliente') {
+                  <span>👤</span>
+                }
+
+                @case ('servico') {
+                  <span>🔧</span>
+                }
+
+                @case ('agenda') {
+                  <span>📅</span>
+                }
+
+                @case ('recebimento') {
+                  <span>💰</span>
+                }
+
+              }
+            </div>
+
+            <p>
+              <strong>{{ item.titulo }}</strong>
+              {{ item.descricao }}
+            </p>
+
+            <span class="horario-atividade">
+              {{ item.data | date:'dd/MM HH:mm' }}
+            </span>
+
+          </div>
+
+        } @empty {
+
+          <div class="mensagem-vazia">
+            <p>Nenhuma atividade registrada.</p>
+          </div>
+
+        }
+
+      </div>
+
+    </article>
+
+  </section>
+
+</section>
