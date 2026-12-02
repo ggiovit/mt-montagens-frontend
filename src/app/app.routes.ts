@@ -1,3 +1,70 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+import { Layout } from './components/layout/layout';
+
+import { Dashboard } from './pages/dashboard/dashboard';
+import { Clientes } from './pages/clientes/clientes';
+import { Servicos } from './pages/servicos/servicos';
+import { Agenda } from './pages/agenda/agenda';
+import { Recebimentos } from './pages/recebimentos/recebimentos';
+import { Configuracoes } from './pages/configuracoes/configuracoes';
+import { Login } from './pages/login/login';
+
+export const routes: Routes = [
+
+  {
+    path: 'login',
+    component: Login
+  },
+
+  {
+    path: '',
+    component: Layout,
+
+    children: [
+
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      },
+
+      {
+        path: 'dashboard',
+        component: Dashboard
+      },
+
+      {
+        path: 'clientes',
+        component: Clientes
+      },
+
+      {
+        path: 'servicos',
+        component: Servicos
+      },
+
+      {
+        path: 'agenda',
+        component: Agenda
+      },
+
+      {
+        path: 'recebimentos',
+        component: Recebimentos
+      },
+
+      {
+        path: 'configuracoes',
+        component: Configuracoes
+      }
+
+    ]
+  },
+
+  {
+    path: '**',
+    redirectTo: 'dashboard'
+  }
+
+];

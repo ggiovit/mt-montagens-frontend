@@ -1,0 +1,23 @@
+.layout {
+  display: flex;
+  min-height: 100dvh;
+  background-color: #F7F0E7;
+}
+
+.content-wrapper {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+  min-width: 0;
+  min-height: 100dvh;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 28px;
+  box-sizing: border-box;
+
+  background-color: #F7F0E7;
+}

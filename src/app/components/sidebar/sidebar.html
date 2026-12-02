@@ -1,1 +1,67 @@
-<p>sidebar works!</p>
+<aside class="sidebar">
+
+  <!-- Logo e identidade visual -->
+  <a class="brand" routerLink="/dashboard">
+
+    <lucide-icon
+      [img]="logoIcon"
+      [size]="34"
+      aria-hidden="true">
+    </lucide-icon>
+
+    <div class="brand-text">
+      <strong>MT MONTAGENS</strong>
+      <span>Montagem de Móveis</span>
+    </div>
+
+  </a>
+
+  <!-- Menu de navegação -->
+  <nav class="navigation" aria-label="Menu principal">
+
+    @for (item of menuItems; track item.route) {
+
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page">
+
+        <lucide-icon
+          [img]="item.icon"
+          [size]="21"
+          [strokeWidth]="1.8"
+          aria-hidden="true">
+        </lucide-icon>
+
+        <span>{{ item.label }}</span>
+
+      </a>
+
+    }
+
+  </nav>
+
+  <!-- Ondas decorativas -->
+  <div class="sidebar-decoration" aria-hidden="true">
+
+    <svg
+      viewBox="0 0 240 180"
+      preserveAspectRatio="none">
+
+      <path
+        d="M0 25 C85 50 135 150 240 180 L0 180 Z"
+        fill="#C44C18"
+        opacity="0.45">
+      </path>
+
+      <path
+        d="M0 75 C90 100 120 175 190 180 L0 180 Z"
+        fill="#CE873A"
+        opacity="0.25">
+      </path>
+
+    </svg>
+
+  </div>
+
+</aside>

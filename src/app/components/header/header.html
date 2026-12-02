@@ -1,1 +1,93 @@
-<p>header works!</p>
+<header class="header">
+
+  <div class="header-actions">
+
+    <!-- Notificações -->
+    <button
+      class="notification-button"
+      type="button"
+      aria-label="Notificações"
+      disabled>
+
+      <lucide-icon
+        [img]="bellIcon"
+        [size]="21"
+        aria-hidden="true">
+      </lucide-icon>
+
+    </button>
+
+    <div class="header-divider"></div>
+
+    <!-- Perfil do administrador -->
+    <div
+      class="profile-container"
+      (keydown.escape)="fecharMenu()">
+
+      <button
+        class="profile-button"
+        type="button"
+        (click)="alternarMenu()"
+        [attr.aria-expanded]="menuAberto"
+        aria-controls="profile-dropdown">
+
+        <div class="avatar">
+
+          <lucide-icon
+            [img]="userIcon"
+            [size]="19"
+            aria-hidden="true">
+          </lucide-icon>
+
+        </div>
+
+        <div class="profile-info">
+          <strong>MT Montagens</strong>
+          <span>Administrador</span>
+        </div>
+
+        <lucide-icon
+          [img]="arrowIcon"
+          [size]="16"
+          aria-hidden="true"
+          [class.rotated]="menuAberto">
+        </lucide-icon>
+
+      </button>
+
+      <!-- Menu suspenso -->
+      @if (menuAberto) {
+
+        <div
+          class="profile-dropdown"
+          id="profile-dropdown">
+
+          <div class="dropdown-info">
+            <strong>MT Montagens</strong>
+            <span>Administrador</span>
+          </div>
+
+          <button
+            class="logout-button"
+            type="button"
+            (click)="sair()">
+
+            <lucide-icon
+              [img]="logoutIcon"
+              [size]="18"
+              aria-hidden="true">
+            </lucide-icon>
+
+            Sair do sistema
+
+          </button>
+
+        </div>
+
+      }
+
+    </div>
+
+  </div>
+
+</header>
