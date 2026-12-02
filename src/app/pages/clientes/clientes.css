@@ -77,3 +77,37 @@ tbody tr:last-child td { border-bottom: none; }
 .page-heading .btn:hover { background:#983C12; }
 .toolbar { justify-content:flex-start; }
 @media(max-width:680px) { .page-heading { flex-wrap:wrap; } .page-heading .btn { margin-left:71px; } }
+
+
+/* Confirmação integrada: substitui o pop-up nativo de exclusão */
+.delete-banner, .success-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-radius: 10px;
+  padding: 14px 17px;
+  margin: 0 0 14px;
+  background: #FFF4E9;
+  border: 1px solid #DBAB84;
+  color: #562914;
+}
+.delete-message { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.delete-message span { font-size: 12px; color: #826E5B; }
+.delete-buttons { display: flex; gap: 9px; }
+.delete-buttons button {
+  padding: 9px 14px;
+  min-height: 38px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 7px;
+  cursor: pointer;
+  border: 1px solid #CDB49B;
+}
+.delete-cancel { background: #FFFAF5; color: #562914; }
+.delete-confirm { background: #A83D10; border-color: #A83D10 !important; color: #FFF; }
+.delete-confirm:hover { background: #812F0B; }
+.success-banner { background: #EFF7EA; border-color: #ABD09E; color: #2D5A30; font-size: 13px; }
+.success-banner button { border: 0; background: transparent; font-size: 22px; color: inherit; cursor: pointer; }
+.delete-buttons button:focus-visible, .success-banner button:focus-visible { outline: 3px solid #A83D10; outline-offset: 2px; }

@@ -36,6 +36,22 @@
     </label>
   </div>
 
+  @if (servicoParaExcluir; as servico) {
+    <div class="delete-banner" role="group" aria-label="Confirmar exclusão de serviço">
+      <div class="delete-message"><strong>Excluir {{ servico.titulo }}?</strong><span>Esta ação não pode ser desfeita.</span></div>
+      <div class="delete-buttons">
+        <button type="button" class="delete-cancel" (click)="cancelarExclusao()">Cancelar</button>
+        <button type="button" class="delete-confirm" (click)="confirmarExclusao()">Sim, excluir</button>
+      </div>
+    </div>
+  }
+  @if (mensagemExclusao) {
+    <div class="success-banner" role="status">
+      <span>{{ mensagemExclusao }}</span>
+      <button type="button" aria-label="Dispensar mensagem" (click)="mensagemExclusao = ''">×</button>
+    </div>
+  }
+
   <div class="table-card">
     <div class="table-scroll">
       <table>
@@ -60,7 +76,7 @@
                 <a class="icon-action" [routerLink]="['/servicos', servico.id, 'editar']" [attr.aria-label]="'Editar ' + servico.titulo" title="Editar">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg>
                 </a>
-                <button type="button" class="icon-action danger" (click)="excluir(servico)" [attr.aria-label]="'Excluir ' + servico.titulo" title="Excluir">
+                <button type="button" class="icon-action danger" (click)="solicitarExclusao(servico)" [attr.aria-label]="'Excluir ' + servico.titulo" title="Excluir">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg>
                 </button>
               </div></td>

@@ -30,6 +30,8 @@ export class Servicos {
   periodo: 'todos' | 'semana' | 'mes' = 'todos';
   paginaAtual = 1;
   selecionado: Servico | null = null;
+  servicoParaExcluir: Servico | null = null;
+  mensagemExclusao = '';
 
   nomeCliente(clienteId: string): string {
     return this.clientesStore.encontrar(clienteId)?.nome ?? 'Cliente não encontrado';
@@ -84,12 +86,21 @@ export class Servicos {
   irParaPagina(numero: number): void { if (numero >= 1 && numero <= this.totalPaginas) this.paginaAtual = numero; }
   ver(servico: Servico): void { this.selecionado = servico; }
   fechar(): void { this.selecionado = null; }
-  excluir(servico: Servico): void {
-    if (typeof window !== 'undefined' && window.confirm('Excluir o serviço "' + servico.titulo + '"? Esta ação não pode ser desfeita.')) {
-      this.store.excluir(servico.id);
-      this.fechar();
-      this.paginaAtual = Math.min(this.paginaAtual, this.totalPaginas);
-    }
+  solicitarExclusao(servico: Servico): void {
+    this.mensagemExclusao = '';
+    this.servicoParaExcluir = servico;
+  }
+  cancelarExclusao(): void {
+    this.servicoParaExcluir = null;
+  }
+  confirmarExclusao(): void {
+    const servico = this.servicoParaExcluir;
+    if (!servico) return;
+    this.store.excluir(servico.id);
+    this.fechar();
+    this.servicoParaExcluir = null;
+    this.mensagemExclusao = 'Serviço ' + servico.titulo + ' excluído com sucesso.';
+    this.paginaAtual = Math.min(this.paginaAtual, this.totalPaginas);
   }
   private normalizar(valor: string): string {
     return valor.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '');

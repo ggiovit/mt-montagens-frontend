@@ -20,6 +20,8 @@ export class Clientes {
   paginaAtual = 1;
   ordem: 'asc' | 'desc' = 'asc';
   clienteSelecionado: Cliente | null = null;
+  clienteParaExcluir: Cliente | null = null;
+  mensagemExclusao = '';
 
   get filtrados(): Cliente[] {
     const termo = this.normalizar(this.busca);
@@ -83,13 +85,23 @@ export class Clientes {
     this.clienteSelecionado = null;
   }
 
-  excluir(cliente: Cliente): void {
-    if (typeof window === 'undefined') return;
-    if (window.confirm('Excluir o cadastro de ' + cliente.nome + '? Esta ação não pode ser desfeita.')) {
-      this.store.excluir(cliente.id);
-      this.paginaAtual = Math.min(this.pagina, this.totalPaginas);
-      this.fecharDetalhes();
-    }
+  solicitarExclusao(cliente: Cliente): void {
+    this.mensagemExclusao = '';
+    this.clienteParaExcluir = cliente;
+  }
+
+  cancelarExclusao(): void {
+    this.clienteParaExcluir = null;
+  }
+
+  confirmarExclusao(): void {
+    const cliente = this.clienteParaExcluir;
+    if (!cliente) return;
+    this.store.excluir(cliente.id);
+    this.clienteParaExcluir = null;
+    this.mensagemExclusao = 'Cliente ' + cliente.nome + ' excluído com sucesso.';
+    this.paginaAtual = Math.min(this.paginaAtual, this.totalPaginas);
+    this.fecharDetalhes();
   }
 
   private normalizar(texto: string): string {
