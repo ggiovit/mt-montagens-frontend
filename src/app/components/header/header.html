@@ -14,8 +14,8 @@
     <input
       type="search"
       class="search-input"
-      placeholder="Buscar serviço, cliente ou tipo..."
-      aria-label="Buscar serviço, cliente ou tipo"
+      placeholder="Buscar clientes, serviços ou recebimentos..."
+      aria-label="Buscar clientes, serviços ou recebimentos"
       autocomplete="off"
       [ngModel]="buscaGlobal.termo()"
       (ngModelChange)="alterarPesquisa($event)"
@@ -43,8 +43,17 @@
             </button>
           }
         }
-        @if (!clientesEncontrados.length && !servicosEncontrados.length) {
-          <p class="search-empty">Nenhum cliente ou serviço encontrado.</p>
+        @if (recebimentosEncontrados.length) {
+          <span class="results-heading">Recebimentos</span>
+          @for (recebimento of recebimentosEncontrados; track recebimento.id) {
+            <button type="button" class="search-result" (click)="irParaResultados('/recebimentos')">
+              <strong>{{ recebimento.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) }}</strong>
+              <small>{{ recebimento.status === 'concluido' ? 'Concluído' : 'Pendente' }} · {{ recebimento.formaPagamento.toUpperCase() }}</small>
+            </button>
+          }
+        }
+        @if (!clientesEncontrados.length && !servicosEncontrados.length && !recebimentosEncontrados.length) {
+          <p class="search-empty">Nenhum cliente, serviço ou recebimento encontrado.</p>
         }
       </div>
     }
