@@ -1,4 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, ElementRef, HostListener, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ClientesStore } from '../../pages/clientes/clientes-store.service';
+import { ServicosStore } from '../../pages/servicos/servicos-store.service';
+import { BuscaGlobalService } from '../../services/busca-global.service';
 import { Router } from '@angular/router';
 
 import {
@@ -13,7 +17,7 @@ import {
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, FormsModule],
   templateUrl: './header.html',
   styleUrl: './header.css'
 })
@@ -26,6 +30,51 @@ export class Header {
   readonly searchIcon = Search;
 
   menuAberto = false;
+  resultadosAbertos = false;
+  readonly buscaGlobal = inject(BuscaGlobalService);
+  readonly clientesStore = inject(ClientesStore);
+  private readonly servicosStore = inject(ServicosStore);
+  private readonly elemento = inject(ElementRef<HTMLElement>);
+
+  get clientesEncontrados() {
+    return this.clientesStore.clientes()
+      .filter(cliente => this.buscaGlobal.corresponde(
+        [cliente.nome, cliente.telefone, cliente.email, cliente.endereco]))
+      .slice(0, 4);
+  }
+
+  get servicosEncontrados() {
+    return this.servicosStore.servicos()
+      .filter(servico => {
+        const nomeCliente = this.clientesStore.encontrar(servico.clienteId)?.nome ?? '';
+        return this.buscaGlobal.corresponde([servico.titulo, servico.descricao, nomeCliente]);
+      })
+      .slice(0, 4);
+  }
+
+  alterarPesquisa(termo: string): void {
+    this.buscaGlobal.definir(termo);
+    this.resultadosAbertos = !!termo.trim();
+  }
+
+  irParaResultados(destino: '/clientes' | '/servicos'): void {
+    this.resultadosAbertos = false;
+    void this.router.navigate([destino]);
+  }
+
+  buscarComEnter(): void {
+    if (this.clientesEncontrados.length) this.irParaResultados('/clientes');
+    else if (this.servicosEncontrados.length) this.irParaResultados('/servicos');
+    else this.resultadosAbertos = false;
+  }
+
+  @HostListener('document:click', ['$event'])
+  aoClicarFora(event: MouseEvent): void {
+    if (event.target instanceof Node && !this.elemento.nativeElement.contains(event.target)) {
+      this.resultadosAbertos = false;
+    }
+  }
+
 
   constructor(private router: Router) {}
 

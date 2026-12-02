@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Cliente, ClientesStore } from './clientes-store.service';
+import { BuscaGlobalService } from '../../services/busca-global.service';
 
 @Component({
   selector: 'app-clientes',
@@ -12,11 +13,15 @@ import { Cliente, ClientesStore } from './clientes-store.service';
 })
 export class Clientes {
   readonly store = inject(ClientesStore);
+  readonly buscaGlobal = inject(BuscaGlobalService);
   readonly itensPorPagina = 5;
-  busca = '';
+  get busca(): string { return this.buscaGlobal.termo(); }
+  set busca(termo: string) { this.buscaGlobal.definir(termo); this.aoBuscar(); }
   paginaAtual = 1;
   ordem: 'asc' | 'desc' = 'asc';
   clienteSelecionado: Cliente | null = null;
+  clienteParaExcluir: Cliente | null = null;
+  mensagemExclusao = '';
 
   get filtrados(): Cliente[] {
     const termo = this.normalizar(this.busca);
@@ -80,13 +85,23 @@ export class Clientes {
     this.clienteSelecionado = null;
   }
 
-  excluir(cliente: Cliente): void {
-    if (typeof window === 'undefined') return;
-    if (window.confirm('Excluir o cadastro de ' + cliente.nome + '? Esta ação não pode ser desfeita.')) {
-      this.store.excluir(cliente.id);
-      this.paginaAtual = Math.min(this.pagina, this.totalPaginas);
-      this.fecharDetalhes();
-    }
+  solicitarExclusao(cliente: Cliente): void {
+    this.mensagemExclusao = '';
+    this.clienteParaExcluir = cliente;
+  }
+
+  cancelarExclusao(): void {
+    this.clienteParaExcluir = null;
+  }
+
+  confirmarExclusao(): void {
+    const cliente = this.clienteParaExcluir;
+    if (!cliente) return;
+    this.store.excluir(cliente.id);
+    this.clienteParaExcluir = null;
+    this.mensagemExclusao = 'Cliente ' + cliente.nome + ' excluído com sucesso.';
+    this.paginaAtual = Math.min(this.paginaAtual, this.totalPaginas);
+    this.fecharDetalhes();
   }
 
   private normalizar(texto: string): string {

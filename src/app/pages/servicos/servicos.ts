@@ -1,9 +1,108 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { ClientesStore } from '../clientes/clientes-store.service';
+import { Servico, ServicosStore, StatusServico } from './servicos-store.service';
+import { BuscaGlobalService } from '../../services/busca-global.service';
 
 @Component({
-  imports: [],
   selector: 'app-servicos',
-  styleUrl: './servicos.css',
+  standalone: true,
+  imports: [FormsModule, RouterLink],
   templateUrl: './servicos.html',
+  styleUrl: './servicos.css'
 })
-export class Servicos {}
+export class Servicos {
+  readonly store = inject(ServicosStore);
+  readonly buscaGlobal = inject(BuscaGlobalService);
+  readonly clientesStore = inject(ClientesStore);
+  readonly itensPorPagina = 5;
+  readonly statusOptions: { value: StatusServico; label: string }[] = [
+    { value: 'agendado', label: 'Agendado' },
+    { value: 'em_andamento', label: 'Em andamento' },
+    { value: 'concluido', label: 'Concluído' },
+    { value: 'cancelado', label: 'Cancelado' }
+  ];
+
+  get busca(): string { return this.buscaGlobal.termo(); }
+  set busca(termo: string) { this.buscaGlobal.definir(termo); this.mudarFiltro(); }
+  filtroStatus: 'todos' | StatusServico = 'todos';
+  periodo: 'todos' | 'semana' | 'mes' = 'todos';
+  paginaAtual = 1;
+  selecionado: Servico | null = null;
+  servicoParaExcluir: Servico | null = null;
+  mensagemExclusao = '';
+
+  nomeCliente(clienteId: string): string {
+    return this.clientesStore.encontrar(clienteId)?.nome ?? 'Cliente não encontrado';
+  }
+
+  statusTexto(status: StatusServico): string {
+    return this.statusOptions.find(opcao => opcao.value === status)?.label ?? status;
+  }
+
+  formatarData(data: string): string {
+    if (!data) return 'Não informada';
+    const [dia, horario] = data.split('T');
+    const [ano, mes, diaMes] = dia.split('-');
+    return ano && mes && diaMes ? diaMes + '/' + mes + '/' + ano + (horario ? ' – ' + horario.slice(0, 5) : '') : data;
+  }
+
+  formatarValor(valor: number): string {
+    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  get filtrados(): Servico[] {
+    const termo = this.normalizar(this.busca);
+    const hoje = new Date();
+    return this.store.servicos()
+      .filter(servico => {
+        if (this.filtroStatus !== 'todos' && servico.status !== this.filtroStatus) return false;
+        if (termo && ![servico.titulo, servico.descricao, this.nomeCliente(servico.clienteId)]
+          .some(v => this.normalizar(v).includes(termo))) return false;
+        if (this.periodo === 'todos') return true;
+        const data = new Date(servico.dataInicio);
+        if (Number.isNaN(data.getTime())) return false;
+        if (this.periodo === 'mes') return data.getFullYear() === hoje.getFullYear() && data.getMonth() === hoje.getMonth();
+        const inicio = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+        inicio.setDate(inicio.getDate() - (inicio.getDay() + 6) % 7);
+        const fim = new Date(inicio);
+        fim.setDate(inicio.getDate() + 7);
+        return data >= inicio && data < fim;
+      }).sort((a, b) => b.dataInicio.localeCompare(a.dataInicio));
+  }
+
+  get totalPaginas(): number { return Math.max(1, Math.ceil(this.filtrados.length / this.itensPorPagina)); }
+  get pagina(): number { return Math.min(this.paginaAtual, this.totalPaginas); }
+  get paginados(): Servico[] {
+    const inicio = (this.pagina - 1) * this.itensPorPagina;
+    return this.filtrados.slice(inicio, inicio + this.itensPorPagina);
+  }
+  get inicioExibicao(): number { return this.filtrados.length ? (this.pagina - 1) * this.itensPorPagina + 1 : 0; }
+  get fimExibicao(): number { return Math.min(this.pagina * this.itensPorPagina, this.filtrados.length); }
+  get paginas(): number[] { return Array.from({ length: this.totalPaginas }, (_, i) => i + 1); }
+  mudarFiltro(): void { this.paginaAtual = 1; }
+  filtrarStatus(status: 'todos' | StatusServico): void { this.filtroStatus = status; this.mudarFiltro(); }
+  irParaPagina(numero: number): void { if (numero >= 1 && numero <= this.totalPaginas) this.paginaAtual = numero; }
+  ver(servico: Servico): void { this.selecionado = servico; }
+  fechar(): void { this.selecionado = null; }
+  solicitarExclusao(servico: Servico): void {
+    this.mensagemExclusao = '';
+    this.servicoParaExcluir = servico;
+  }
+  cancelarExclusao(): void {
+    this.servicoParaExcluir = null;
+  }
+  confirmarExclusao(): void {
+    const servico = this.servicoParaExcluir;
+    if (!servico) return;
+    this.store.excluir(servico.id);
+    this.fechar();
+    this.servicoParaExcluir = null;
+    this.mensagemExclusao = 'Serviço ' + servico.titulo + ' excluído com sucesso.';
+    this.paginaAtual = Math.min(this.paginaAtual, this.totalPaginas);
+  }
+  private normalizar(valor: string): string {
+    return valor.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+}
