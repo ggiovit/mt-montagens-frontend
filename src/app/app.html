@@ -1,1 +1,39 @@
-<router-outlet></router-outlet>
+
+<div class="layout" [class.sem-menu]="!comMenu()">
+
+  @if (comMenu()) {
+
+    <aside>
+
+      <div class="brand">
+        <strong>MT Montagens</strong>
+
+        <small>
+          Esqueça o manual, chame o profissional!
+        </small>
+      </div>
+
+      <nav>
+
+        @for (link of links; track link.path) {
+
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="active"
+          >
+            {{ link.label }}
+          </a>
+
+        }
+
+      </nav>
+
+    </aside>
+
+  }
+
+  <main>
+    <router-outlet />
+  </main>
+
+</div>

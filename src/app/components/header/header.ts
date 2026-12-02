@@ -2,28 +2,27 @@ import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 
 import {
-  LucideAngularModule,
-  Bell,
-  UserRound,
-  ChevronDown,
-  LogOut,
-  Search
-} from 'lucide-angular';
+  LucideBell,
+  LucideUserRound,
+  LucideChevronDown,
+  LucideLogOut,
+  LucideSearch
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [LucideAngularModule],
+  imports: [
+    LucideBell,
+    LucideUserRound,
+    LucideChevronDown,
+    LucideLogOut,
+    LucideSearch
+  ],
   templateUrl: './header.html',
   styleUrl: './header.css'
 })
 export class Header {
-
-  readonly bellIcon = Bell;
-  readonly userIcon = UserRound;
-  readonly arrowIcon = ChevronDown;
-  readonly logoutIcon = LogOut;
-  readonly searchIcon = Search;
 
   menuAberto = false;
 

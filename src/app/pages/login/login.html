@@ -1,1 +1,172 @@
-<p>login works!</p>
+
+<div class="login">
+
+  <section class="painel">
+
+    <div class="marca">
+      <svg lucideWrench [size]="44" [strokeWidth]="1.8"></svg>
+
+      <div>
+        <strong>MT Montagens</strong>
+        <span>Montagem de Móveis</span>
+      </div>
+    </div>
+
+    <div class="boas-vindas">
+      <h1>Bem-vindo(a) à MT Montagens!</h1>
+
+      <p class="slogan">
+        Esqueça o manual, chame o profissional!
+      </p>
+
+      <p>
+        Gerencie clientes, serviços, agenda e recebimentos em um só lugar.
+      </p>
+    </div>
+
+    <svg
+      class="onda"
+      viewBox="0 0 600 200"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M0 110 C120 40 220 50 330 110 C430 165 520 150 600 100 L600 200 L0 200 Z"
+        fill="#A04A12"
+      />
+
+      <path
+        d="M0 150 C130 100 250 120 360 160 C450 190 530 180 600 150 L600 200 L0 200 Z"
+        fill="#7A3510"
+      />
+    </svg>
+
+  </section>
+
+
+  <section class="acesso">
+
+    <form
+      class="card"
+      [formGroup]="form"
+      (ngSubmit)="entrar()"
+      novalidate
+    >
+
+      <div class="card-topo">
+
+        <span class="badge">
+          <svg lucideLock [size]="28" [strokeWidth]="1.8"></svg>
+        </span>
+
+        <div>
+          <h2>Entrar</h2>
+          <p>Acesse sua conta para continuar.</p>
+        </div>
+
+      </div>
+
+
+      <div class="campo">
+
+        <label for="email">E-mail</label>
+
+        <div class="entrada">
+
+          <svg class="icone" lucideMail [size]="20"></svg>
+
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            autocomplete="username"
+            placeholder="exemplo@mtmontagens.com"
+            [attr.aria-invalid]="enviado() && form.controls.email.invalid"
+          >
+
+        </div>
+
+        @if (enviado() && form.controls.email.invalid) {
+          <small class="erro" role="alert">
+            Informe um e-mail válido.
+          </small>
+        }
+
+      </div>
+
+
+      <div class="campo">
+
+        <label for="senha">Senha</label>
+
+        <div class="entrada">
+
+          <svg class="icone" lucideLock [size]="20"></svg>
+
+          <input
+            id="senha"
+            [type]="mostrarSenha() ? 'text' : 'password'"
+            formControlName="senha"
+            autocomplete="current-password"
+            placeholder="Digite sua senha"
+            [attr.aria-invalid]="enviado() && form.controls.senha.invalid"
+          >
+
+          <button
+            type="button"
+            class="olho"
+            (click)="alternarSenha()"
+            [attr.aria-label]="mostrarSenha() ? 'Ocultar senha' : 'Mostrar senha'"
+          >
+
+            @if (mostrarSenha()) {
+              <svg lucideEyeOff [size]="20"></svg>
+            } @else {
+              <svg lucideEye [size]="20"></svg>
+            }
+
+          </button>
+
+        </div>
+
+        @if (enviado() && form.controls.senha.invalid) {
+          <small class="erro" role="alert">
+            Informe sua senha.
+          </small>
+        }
+
+      </div>
+
+
+      <div class="opcoes">
+
+        <label class="lembrar">
+          <input type="checkbox" formControlName="lembrar">
+          Lembrar de mim
+        </label>
+
+        <a href="#" (click)="$event.preventDefault()">
+          Esqueci minha senha
+        </a>
+
+      </div>
+
+
+      <button type="submit" class="entrar">
+
+        Entrar
+
+        <svg lucideArrowRight [size]="20"></svg>
+
+      </button>
+
+
+      <p class="aviso">
+        Acesso restrito à administração da MT Montagens.
+      </p>
+
+    </form>
+
+  </section>
+
+</div>

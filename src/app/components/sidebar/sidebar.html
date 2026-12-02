@@ -3,11 +3,11 @@
   <!-- Logo e identidade visual -->
   <a class="brand" routerLink="/dashboard">
 
-    <lucide-icon
-      [img]="logoIcon"
+    <svg
+      [lucideIcon]="logoIcon"
       [size]="34"
       aria-hidden="true">
-    </lucide-icon>
+    </svg>
 
     <div class="brand-text">
       <strong>MT MONTAGENS</strong>
@@ -26,12 +26,12 @@
         routerLinkActive="active"
         ariaCurrentWhenActive="page">
 
-        <lucide-icon
-          [img]="item.icon"
+        <svg
+          [lucideIcon]="item.icon"
           [size]="21"
           [strokeWidth]="1.8"
           aria-hidden="true">
-        </lucide-icon>
+        </svg>
 
         <span>{{ item.label }}</span>
 

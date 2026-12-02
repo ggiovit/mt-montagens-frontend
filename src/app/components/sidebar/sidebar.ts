@@ -2,61 +2,31 @@ import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import {
-  LucideAngularModule,
-  House,
-  Users,
-  Wrench,
-  CalendarDays,
-  Coins,
-  Settings,
-  Hammer
-} from 'lucide-angular';
+  LucideDynamicIcon,
+  LucideHouse,
+  LucideUsers,
+  LucideWrench,
+  LucideCalendarDays,
+  LucideCoins,
+  LucideSettings,
+  LucideHammer,
+} from '@lucide/angular';
 
 @Component({
   selector: 'app-sidebar',
-  standalone: true,
-  imports: [
-    RouterLink,
-    RouterLinkActive,
-    LucideAngularModule
-  ],
+  imports: [RouterLink, RouterLinkActive, LucideDynamicIcon],
   templateUrl: './sidebar.html',
-  styleUrl: './sidebar.css'
+  styleUrl: './sidebar.css',
 })
 export class Sidebar {
-
-  readonly logoIcon = Hammer;
+  readonly logoIcon = LucideHammer;
 
   readonly menuItems = [
-    {
-      label: 'Dashboard',
-      route: '/dashboard',
-      icon: House
-    },
-    {
-      label: 'Clientes',
-      route: '/clientes',
-      icon: Users
-    },
-    {
-      label: 'Serviços',
-      route: '/servicos',
-      icon: Wrench
-    },
-    {
-      label: 'Agenda',
-      route: '/agenda',
-      icon: CalendarDays
-    },
-    {
-      label: 'Recebimentos',
-      route: '/recebimentos',
-      icon: Coins
-    },
-    {
-      label: 'Configurações',
-      route: '/configuracoes',
-      icon: Settings
-    }
+    { label: 'Dashboard', route: '/dashboard', icon: LucideHouse },
+    { label: 'Clientes', route: '/clientes', icon: LucideUsers },
+    { label: 'Serviços', route: '/servicos', icon: LucideWrench },
+    { label: 'Agenda', route: '/agenda', icon: LucideCalendarDays },
+    { label: 'Recebimentos', route: '/recebimentos', icon: LucideCoins },
+    { label: 'Configurações', route: '/configuracoes', icon: LucideSettings },
   ];
 }

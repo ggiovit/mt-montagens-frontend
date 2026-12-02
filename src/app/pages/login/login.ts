@@ -1,9 +1,57 @@
-import { Component } from '@angular/core';
+
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+
+import {
+  LucideWrench,
+  LucideLock,
+  LucideMail,
+  LucideEye,
+  LucideEyeOff,
+  LucideArrowRight
+} from '@lucide/angular';
 
 @Component({
-  imports: [],
   selector: 'app-login',
-  styleUrl: './login.css',
+  imports: [
+    ReactiveFormsModule,
+    LucideWrench,
+    LucideLock,
+    LucideMail,
+    LucideEye,
+    LucideEyeOff,
+    LucideArrowRight,
+  ],
   templateUrl: './login.html',
-})
-export class Login {}
+  styleUrl: './login.css',
+}) 
+
+export class Login {
+  private fb = inject(FormBuilder);
+  private router = inject(Router);
+
+  mostrarSenha = signal(false);
+  enviado = signal(false);
+
+  form = this.fb.nonNullable.group({
+    email: ['', [Validators.required, Validators.email]],
+    senha: ['', Validators.required],
+    lembrar: [false]
+  });
+
+  alternarSenha() {
+    this.mostrarSenha.update(valor => !valor);
+  }
+
+  entrar() {
+    this.enviado.set(true);
+
+    if (this.form.invalid) {
+      return;
+    }
+
+    // integração com a API de login.
+    this.router.navigate(['/agenda']);
+  }
+}
