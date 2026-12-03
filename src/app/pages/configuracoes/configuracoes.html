@@ -1,1 +1,110 @@
-<p>configuracoes works!</p>
+<section class="config-page">
+  <div class="page-heading">
+    <div class="heading-title">
+      <span class="heading-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.8 1.8 0 0 0 .36 2l-1.8 1.8a1.8 1.8 0 0 0-2-.36 1.8 1.8 0 0 0-1 1.64V21h-3.5v-.92a1.8 1.8 0 0 0-1-1.64 1.8 1.8 0 0 0-2 .36l-1.8-1.8a1.8 1.8 0 0 0 .36-2 1.8 1.8 0 0 0-1.64-1H4v-3.5h.92a1.8 1.8 0 0 0 1.64-1 1.8 1.8 0 0 0-.36-2l1.8-1.8a1.8 1.8 0 0 0 2 .36 1.8 1.8 0 0 0 1-1.64V3h3.5v.92a1.8 1.8 0 0 0 1 1.64 1.8 1.8 0 0 0 2-.36l1.8 1.8a1.8 1.8 0 0 0-.36 2 1.8 1.8 0 0 0 1.64 1H21V14h-.92a1.8 1.8 0 0 0-1.64 1Z"/></svg>
+      </span>
+      <div>
+        <h1>Configurações</h1>
+        <p>Gerencie os dados da conta e as informações da empresa.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-alert" role="note">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/>
+    </svg>
+    <div><strong>Modo de demonstração</strong>
+      <span>Nome, e-mail e dados da empresa são salvos apenas neste navegador. Não modificam a conta real de acesso. Evite informar dados pessoais reais nesta versão.</span>
+    </div>
+  </div>
+
+  <div class="settings-grid">
+    <form class="settings-card" #contaForm="ngForm" (ngSubmit)="salvarConta(contaForm)" novalidate>
+      <div class="card-heading">
+        <span class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>
+        </span>
+        <div><h2>Minha conta</h2><p>Dados de identificação do administrador.</p></div>
+      </div>
+      <div class="field-group">
+        <label for="nome">Nome do administrador <span class="required">*</span></label>
+        <input id="nome" name="nome" type="text" [(ngModel)]="conta.nome" #nomeModel="ngModel" required minlength="2" maxlength="90" autocomplete="name"
+          [attr.aria-invalid]="nomeModel.invalid && nomeModel.touched" placeholder="Nome do administrador">
+        @if (nomeModel.invalid && nomeModel.touched) { <small class="field-error">Informe um nome com pelo menos 2 caracteres.</small> }
+      </div>
+      <div class="field-group">
+        <label for="email">E-mail de contato <span class="required">*</span></label>
+        <input id="email" name="email" type="email" [(ngModel)]="conta.email" #emailModel="ngModel" required email maxlength="160" autocomplete="email"
+          [attr.aria-invalid]="emailModel.invalid && emailModel.touched" placeholder="administrador@exemplo.com">
+        @if (emailModel.invalid && emailModel.touched) { <small class="field-error">Informe um e-mail válido.</small> }
+        <small class="hint">Este campo não altera o e-mail utilizado na autenticação.</small>
+      </div>
+      @if (mensagemConta) {
+        <div class="success-message" role="status"><span>{{ mensagemConta }}</span>
+          <button type="button" (click)="mensagemConta = ''" aria-label="Dispensar mensagem">×</button>
+        </div>
+      }
+      <div class="card-actions"><button type="submit" class="btn-primary">Salvar alterações</button></div>
+    </form>
+
+    <section class="settings-card">
+      <div class="card-heading">
+        <span class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>
+        </span>
+        <div><h2>Segurança da conta</h2><p>Atualização de senha de acesso.</p></div>
+      </div>
+      <div class="security-notice" role="note">
+        <strong>Alteração de senha indisponível nesta versão</strong>
+        <p>Essa funcionalidade precisa de uma API de autenticação segura para validar a senha atual e registrar a nova senha. O sistema não simula uma alteração de credenciais.</p>
+      </div>
+      <div class="field-group">
+        <label for="senha-atual">Senha atual</label>
+        <input id="senha-atual" type="password" placeholder="Disponível após integração com a API" disabled>
+      </div>
+      <div class="field-group">
+        <label for="senha-nova">Nova senha</label>
+        <input id="senha-nova" type="password" placeholder="Disponível após integração com a API" disabled>
+      </div>
+      <div class="field-group">
+        <label for="senha-confirma">Confirmar nova senha</label>
+        <input id="senha-confirma" type="password" placeholder="Disponível após integração com a API" disabled>
+      </div>
+      <div class="card-actions"><button type="button" class="btn-primary" disabled>Atualizar senha</button></div>
+    </section>
+
+    <form class="settings-card wide-card" #empresaForm="ngForm" (ngSubmit)="salvarEmpresa(empresaForm)" novalidate>
+      <div class="card-heading">
+        <span class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10h18M5 10V21h14V10M3 10l2-7h14l2 7M9 21v-7h6v7"/></svg>
+        </span>
+        <div><h2>Informações da empresa</h2><p>Atualize os dados de contato da MT Montagens.</p></div>
+      </div>
+      <div class="company-grid">
+        <div class="field-group">
+          <label for="empresa-nome">Nome fantasia <span class="required">*</span></label>
+          <input id="empresa-nome" name="nomeFantasia" [(ngModel)]="empresa.nomeFantasia" #empresaNomeModel="ngModel" required minlength="2" maxlength="100"
+            [attr.aria-invalid]="empresaNomeModel.invalid && empresaNomeModel.touched">
+          @if (empresaNomeModel.invalid && empresaNomeModel.touched) { <small class="field-error">Informe o nome da empresa.</small> }
+        </div>
+        <div class="field-group">
+          <label for="empresa-telefone">Telefone comercial</label>
+          <input id="empresa-telefone" name="telefone" type="tel" [(ngModel)]="empresa.telefone" maxlength="25" placeholder="(11) 99999-9999" autocomplete="tel">
+        </div>
+        <div class="field-group company-address">
+          <label for="empresa-endereco">Endereço da empresa</label>
+          <input id="empresa-endereco" name="endereco" type="text" [(ngModel)]="empresa.endereco" maxlength="200" placeholder="Rua, número, bairro, cidade e estado" autocomplete="street-address">
+        </div>
+      </div>
+      @if (mensagemEmpresa) {
+        <div class="success-message" role="status"><span>{{ mensagemEmpresa }}</span>
+          <button type="button" (click)="mensagemEmpresa = ''" aria-label="Dispensar mensagem">×</button>
+        </div>
+      }
+      <div class="card-actions"><button type="submit" class="btn-primary">Salvar dados da empresa</button></div>
+    </form>
+  </div>
+</section>
