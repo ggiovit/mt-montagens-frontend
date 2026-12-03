@@ -5,6 +5,7 @@ import { ServicosStore } from '../../pages/servicos/servicos-store.service';
 import { RecebimentosStore } from '../../pages/recebimentos/recebimentos-store.service';
 import { BuscaGlobalService } from '../../services/busca-global.service';
 import { ConfiguracoesStore } from '../../pages/configuracoes/configuracoes-store.service';
+import { NotificacoesService } from '../../services/notificacoes.service';
 import { Router } from '@angular/router';
 
 import {
@@ -42,8 +43,10 @@ export class Header {
 
   menuAberto = false;
   resultadosAbertos = false;
+  notificacoesAbertas = false;
   readonly buscaGlobal = inject(BuscaGlobalService);
   readonly configuracoesStore = inject(ConfiguracoesStore);
+  readonly notificacoes = inject(NotificacoesService);
   readonly clientesStore = inject(ClientesStore);
   private readonly servicosStore = inject(ServicosStore);
   private readonly recebimentosStore = inject(RecebimentosStore);
@@ -101,6 +104,22 @@ export class Header {
       .slice(0, 4);
   }
 
+  alternarNotificacoes(): void {
+    this.notificacoes.atualizarData();
+    this.notificacoesAbertas = !this.notificacoesAbertas;
+    this.menuAberto = false;
+    this.resultadosAbertos = false;
+  }
+
+  fecharNotificacoes(): void {
+    this.notificacoesAbertas = false;
+  }
+
+  abrirNotificacao(rota: string): void {
+    this.notificacoesAbertas = false;
+    void this.router.navigateByUrl(rota);
+  }
+
   irParaAgendamento(data: string): void {
     this.resultadosAbertos = false;
     void this.router.navigate(['/agenda'], { queryParams: { data: data.slice(0, 10) } });
@@ -129,6 +148,8 @@ export class Header {
   aoClicarFora(event: MouseEvent): void {
     if (event.target instanceof Node && !this.elemento.nativeElement.contains(event.target)) {
       this.resultadosAbertos = false;
+      this.notificacoesAbertas = false;
+      this.menuAberto = false;
     }
   }
 
@@ -137,6 +158,7 @@ export class Header {
 
   alternarMenu(): void {
     this.menuAberto = !this.menuAberto;
+    this.notificacoesAbertas = false;
   }
 
   fecharMenu(): void {
@@ -146,6 +168,7 @@ export class Header {
   solicitarSaida(): void {
     this.menuAberto = false;
     this.resultadosAbertos = false;
+    this.notificacoesAbertas = false;
     this.logoutDialog.nativeElement.showModal();
   }
 
