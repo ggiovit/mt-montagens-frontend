@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
+import { combineLatest } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ClientesStore } from '../clientes/clientes-store.service';
 import { ServicosStore } from '../servicos/servicos-store.service';
 import { Recebimento, RecebimentosStore, StatusRecebimento, FormaPagamento } from './recebimentos-store.service';
@@ -16,6 +17,8 @@ export class Recebimentos {
   readonly store = inject(RecebimentosStore);
   private readonly servicosStore = inject(ServicosStore);
   private readonly clientesStore = inject(ClientesStore);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly itensPorPagina = 5;
   dataInicio = '';
@@ -25,6 +28,16 @@ export class Recebimentos {
   selecionado: Recebimento | null = null;
   recebimentoParaExcluir: Recebimento | null = null;
   mensagemExclusao = '';
+
+  constructor() {
+    // A rota de detalhes abre exclusivamente a visualização (ícone de olho).
+    // Acompanhamos ambas as rotas para atualizar o modal ao mudar de notificação
+    // sem destruir e recriar o componente Angular.
+    combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(([params, query]) => {
+      const id = params.get('id') ?? query.get('detalhe');
+      this.selecionado = id ? this.store.encontrar(id) ?? null : null;
+    });
+  }
 
   get filtrados(): Recebimento[] {
     return this.store.recebimentos()
@@ -93,7 +106,13 @@ export class Recebimentos {
   irParaPagina(numero: number): void { if (numero >= 1 && numero <= this.totalPaginas) this.paginaAtual = numero; }
 
   ver(item: Recebimento): void { this.selecionado = item; }
-  fecharDetalhes(): void { this.selecionado = null; }
+  fecharDetalhes(): void {
+    this.selecionado = null;
+    // Sai da URL de visualização, impedindo que o modal anterior reapareça.
+    if (this.route.snapshot.paramMap.has('id') || this.route.snapshot.queryParamMap.has('detalhe')) {
+      void this.router.navigate(['/recebimentos'], { replaceUrl: true });
+    }
+  }
   solicitarExclusao(item: Recebimento): void {
     this.mensagemExclusao = '';
     this.recebimentoParaExcluir = item;
