@@ -30,6 +30,19 @@ export class Header {
   readonly logoutIcon = LogOut;
   readonly searchIcon = Search;
 
+  readonly paginas = [
+    { nome: 'Dashboard', rota: '/dashboard', termos: ['dashboard', 'inicio', 'painel'] },
+    { nome: 'Clientes', rota: '/clientes', termos: ['clientes', 'cliente'] },
+    { nome: 'Serviços', rota: '/servicos', termos: ['serviços', 'servicos', 'serviço', 'servico'] },
+    { nome: 'Agenda', rota: '/agenda', termos: ['agenda', 'agendamento', 'agendamentos', 'calendario', 'calendário'] },
+    { nome: 'Recebimentos', rota: '/recebimentos', termos: ['recebimentos', 'recebimento', 'pagamento', 'pagamentos'] },
+    { nome: 'Configurações', rota: '/configuracoes', termos: ['configurações', 'configuracoes', 'configuração', 'configuracao'] }
+  ];
+
+  get paginasEncontradas() {
+    return this.paginas.filter(pagina => this.buscaGlobal.corresponde(pagina.termos));
+  }
+
   menuAberto = false;
   resultadosAbertos = false;
   readonly buscaGlobal = inject(BuscaGlobalService);
@@ -75,20 +88,42 @@ export class Header {
       .slice(0, 4);
   }
 
+  get agendamentosEncontrados() {
+    return this.servicosStore.servicos()
+      .filter(servico => {
+        const cliente = this.clientesStore.encontrar(servico.clienteId);
+        const data = servico.dataInicio.slice(0, 10);
+        const [ano, mes, dia] = data.split('-');
+        const dataLocal = ano && mes && dia ? dia + '/' + mes + '/' + ano : data;
+        return this.buscaGlobal.corresponde([
+          cliente?.nome ?? '', servico.titulo, data, dataLocal,
+          'agendamento', 'agenda'
+        ]);
+      })
+      .slice(0, 4);
+  }
+
+  irParaAgendamento(data: string): void {
+    this.resultadosAbertos = false;
+    void this.router.navigate(['/agenda'], { queryParams: { data: data.slice(0, 10) } });
+  }
+
   alterarPesquisa(termo: string): void {
     this.buscaGlobal.definir(termo);
     this.resultadosAbertos = !!termo.trim();
   }
 
-  irParaResultados(destino: '/clientes' | '/servicos' | '/recebimentos'): void {
+  irParaResultados(destino: string): void {
     this.resultadosAbertos = false;
     void this.router.navigate([destino]);
   }
 
   buscarComEnter(): void {
-    if (this.clientesEncontrados.length) this.irParaResultados('/clientes');
+    if (this.paginasEncontradas.length) this.irParaResultados(this.paginasEncontradas[0].rota);
+    else if (this.clientesEncontrados.length) this.irParaResultados('/clientes');
     else if (this.servicosEncontrados.length) this.irParaResultados('/servicos');
     else if (this.recebimentosEncontrados.length) this.irParaResultados('/recebimentos');
+    else if (this.agendamentosEncontrados.length) this.irParaAgendamento(this.agendamentosEncontrados[0].dataInicio);
     else this.resultadosAbertos = false;
   }
 

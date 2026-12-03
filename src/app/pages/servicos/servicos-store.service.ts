@@ -17,6 +17,7 @@ export interface Servico {
   status: StatusServico;
   valor: number;
   historico: RegistroStatus[];
+  reagendado?: boolean;
 }
 
 export type DadosServico = Pick<Servico, 'clienteId' | 'titulo' | 'descricao' | 'dataInicio' | 'dataFim' | 'status' | 'valor'>;
@@ -52,13 +53,23 @@ export class ServicosStore {
       dataFim: dados.dataFim,
       status: dados.status,
       valor: Number(dados.valor),
-      historico
+      historico,
+      reagendado: anteriores?.reagendado ?? false
     };
     if (id) {
       this.atualizar(this.servicos().map(s => s.id === id ? servico : s));
     } else {
       this.atualizar([...this.servicos(), servico]);
     }
+  }
+
+  reagendar(id: string, dataInicio: string, dataFim: string): void {
+    const atual = this.encontrar(id);
+    if (!atual || !dataInicio || (dataFim && dataFim < dataInicio)) return;
+    this.atualizar(this.servicos().map(s => s.id === id ? {
+      ...s, dataInicio, dataFim, status: 'agendado' as StatusServico, reagendado: true,
+      historico: [...s.historico, { status: 'agendado' as StatusServico, data: new Date().toISOString() }]
+    } : s));
   }
 
   alterarStatus(id: string, status: StatusServico): void {

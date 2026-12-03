@@ -2,7 +2,6 @@ import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Cliente, ClientesStore } from './clientes-store.service';
-import { BuscaGlobalService } from '../../services/busca-global.service';
 
 @Component({
   selector: 'app-clientes',
@@ -13,10 +12,8 @@ import { BuscaGlobalService } from '../../services/busca-global.service';
 })
 export class Clientes {
   readonly store = inject(ClientesStore);
-  readonly buscaGlobal = inject(BuscaGlobalService);
   readonly itensPorPagina = 5;
-  get busca(): string { return this.buscaGlobal.termo(); }
-  set busca(termo: string) { this.buscaGlobal.definir(termo); this.aoBuscar(); }
+  busca = '';
   paginaAtual = 1;
   ordem: 'asc' | 'desc' = 'asc';
   clienteSelecionado: Cliente | null = null;
