@@ -1,7 +1,7 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ClientesStore, DadosCliente } from '../clientes-store.service';
+import { ClienteService, CriarClienteRequest } from '../../../services/cliente.service';
 
 @Component({
   selector: 'app-novo-cliente',
@@ -11,12 +11,15 @@ import { ClientesStore, DadosCliente } from '../clientes-store.service';
   styleUrl: './novo-cliente.css'
 })
 export class NovoCliente implements OnInit {
-  private readonly store = inject(ClientesStore);
+  private readonly clienteService = inject(ClienteService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
   idEdicao: string | null = null;
-  cliente: DadosCliente = { nome: '', telefone: '', email: '', endereco: '' };
+  cliente: CriarClienteRequest = { nome: '', telefone: '', endereco: '' };
+  readonly carregando = signal(false);
+  readonly salvando = signal(false);
+  readonly erro = signal('');
 
   get editando(): boolean {
     return this.idEdicao !== null;
@@ -25,26 +28,53 @@ export class NovoCliente implements OnInit {
   ngOnInit(): void {
     this.idEdicao = this.route.snapshot.paramMap.get('id');
     if (this.idEdicao) {
-      const existente = this.store.encontrar(this.idEdicao);
-      if (!existente) {
-        void this.router.navigate(['/clientes']);
-        return;
-      }
-      this.cliente = {
-        nome: existente.nome,
-        telefone: existente.telefone,
-        email: existente.email,
-        endereco: existente.endereco
-      };
+      this.carregando.set(true);
+      this.clienteService.buscarPorId(this.idEdicao).subscribe({
+        next: resposta => {
+          const existente = resposta.data;
+          this.cliente = {
+            nome: existente.nome,
+            telefone: existente.telefone,
+            endereco: existente.endereco ?? ''
+          };
+          this.carregando.set(false);
+        },
+        error: () => {
+          this.carregando.set(false);
+          void this.router.navigate(['/clientes']);
+        }
+      });
     }
   }
 
   salvar(form: NgForm): void {
-    if (form.invalid) {
+    if (form.invalid || this.salvando()) {
       form.control.markAllAsTouched();
       return;
     }
-    this.store.salvar(this.cliente, this.idEdicao ?? undefined);
-    void this.router.navigate(['/clientes']);
+
+    const dados: CriarClienteRequest = {
+      nome: this.cliente.nome.trim(),
+      telefone: this.cliente.telefone.trim(),
+      endereco: this.cliente.endereco.trim()
+    };
+
+    this.salvando.set(true);
+    this.erro.set('');
+
+    const requisicao$ = this.idEdicao
+      ? this.clienteService.atualizar(this.idEdicao, dados)
+      : this.clienteService.criar(dados);
+
+    requisicao$.subscribe({
+      next: () => {
+        this.salvando.set(false);
+        void this.router.navigate(['/clientes']);
+      },
+      error: () => {
+        this.salvando.set(false);
+        this.erro.set('Não foi possível salvar o cliente. Tente novamente.');
+      }
+    });
   }
 }
