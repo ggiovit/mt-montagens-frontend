@@ -1,8 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ClientesStore } from '../clientes/clientes-store.service';
-import { Servico, ServicosStore, StatusServico } from './servicos-store.service';
+import { Cliente, ClienteService } from '../../services/cliente.service';
+import { Servico, ServicoService, StatusServico } from '../../services/servico.service';
 
 @Component({
   selector: 'app-servicos',
@@ -11,9 +11,13 @@ import { Servico, ServicosStore, StatusServico } from './servicos-store.service'
   templateUrl: './servicos.html',
   styleUrl: './servicos.css'
 })
-export class Servicos {
-  readonly store = inject(ServicosStore);
-  readonly clientesStore = inject(ClientesStore);
+export class Servicos implements OnInit {
+  private readonly servicoService = inject(ServicoService);
+  private readonly clienteService = inject(ClienteService);
+  readonly servicos = signal<Servico[]>([]);
+  readonly clientes = signal<Cliente[]>([]);
+  readonly carregando = signal(false);
+  readonly erro = signal('');
   readonly itensPorPagina = 5;
   readonly statusOptions: { value: StatusServico; label: string }[] = [
     { value: 'agendado', label: 'Agendado' },
@@ -30,29 +34,40 @@ export class Servicos {
   servicoParaExcluir: Servico | null = null;
   mensagemExclusao = '';
 
-  nomeCliente(clienteId: string): string {
-    return this.clientesStore.encontrar(clienteId)?.nome ?? 'Cliente não encontrado';
+  ngOnInit(): void {
+    this.carregando.set(true);
+    this.servicoService.listar().subscribe({
+      next: resposta => { this.servicos.set(resposta.data ?? []); this.carregando.set(false); },
+      error: () => { this.erro.set('Não foi possível carregar os serviços.'); this.carregando.set(false); }
+    });
+    this.clienteService.listar().subscribe({
+      next: resposta => this.clientes.set(resposta.data ?? [])
+    });
+  }
+
+  nomeCliente(clienteId?: string | null): string {
+    return this.clientes().find(cliente => cliente.id === clienteId)?.nome ?? 'Cliente não encontrado';
   }
 
   statusTexto(status: StatusServico): string {
     return this.statusOptions.find(opcao => opcao.value === status)?.label ?? status;
   }
 
-  formatarData(data: string): string {
+  formatarData(data?: string): string {
     if (!data) return 'Não informada';
     const [dia, horario] = data.split('T');
     const [ano, mes, diaMes] = dia.split('-');
     return ano && mes && diaMes ? diaMes + '/' + mes + '/' + ano + (horario ? ' – ' + horario.slice(0, 5) : '') : data;
   }
 
-  formatarValor(valor: number): string {
-    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  formatarValor(valor?: number): string {
+    return (valor ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   }
 
   get filtrados(): Servico[] {
     const termo = this.normalizar(this.busca);
     const hoje = new Date();
-    return this.store.servicos()
+    return this.servicos()
       .filter(servico => {
         if (this.filtroStatus !== 'todos' && servico.status !== this.filtroStatus) return false;
         if (termo && ![servico.titulo, servico.descricao, this.nomeCliente(servico.clienteId)]
@@ -93,11 +108,8 @@ export class Servicos {
   confirmarExclusao(): void {
     const servico = this.servicoParaExcluir;
     if (!servico) return;
-    this.store.excluir(servico.id);
-    this.fechar();
+    this.mensagemExclusao = 'A exclusão de serviços ainda não está disponível pela API.';
     this.servicoParaExcluir = null;
-    this.mensagemExclusao = 'Serviço ' + servico.titulo + ' excluído com sucesso.';
-    this.paginaAtual = Math.min(this.paginaAtual, this.totalPaginas);
   }
   private normalizar(valor: string): string {
     return valor.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[\u0300-\u036f]/g, '');

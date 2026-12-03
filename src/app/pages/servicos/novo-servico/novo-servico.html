@@ -11,7 +11,7 @@
         <label for="clienteId">Cliente <span class="required">*</span></label>
         <select id="clienteId" name="clienteId" [(ngModel)]="servico.clienteId" required #clienteModel="ngModel" [attr.aria-invalid]="clienteModel.invalid && clienteModel.touched">
           <option value="">Selecione um cliente</option>
-          @for (cliente of clientes.clientes(); track cliente.id) { <option [value]="cliente.id">{{ cliente.nome }}</option> }
+          @for (cliente of clientes(); track cliente.id) { <option [value]="cliente.id">{{ cliente.nome }}</option> }
         </select>
         @if (clienteModel.invalid && clienteModel.touched) { <small class="error">Selecione o cliente do serviço.</small> }
         <small class="hint">Para cadastrar um cliente, utilize a página Clientes.</small>
@@ -54,5 +54,6 @@
       <div class="buttons"><a routerLink="/servicos" class="btn btn-secondary">Cancelar</a><button class="btn btn-primary" type="submit">{{ editando ? 'Salvar alterações' : 'Salvar serviço' }}</button></div>
     </div>
   </form>
-  <p class="demo-note">Modo de demonstração: os dados ficam salvos somente neste navegador.</p>
+  @if (carregando()) { <p class="demo-note">Carregando serviço...</p> }
+  @if (erro()) { <p class="error">{{ erro() }}</p> }
 </section>
