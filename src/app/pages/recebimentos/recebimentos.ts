@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ClientesStore } from '../clientes/clientes-store.service';
 import { ServicosStore } from '../servicos/servicos-store.service';
 import { Recebimento, RecebimentosStore, StatusRecebimento, FormaPagamento } from './recebimentos-store.service';
@@ -16,6 +16,8 @@ export class Recebimentos {
   readonly store = inject(RecebimentosStore);
   private readonly servicosStore = inject(ServicosStore);
   private readonly clientesStore = inject(ClientesStore);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly itensPorPagina = 5;
   dataInicio = '';
@@ -25,6 +27,15 @@ export class Recebimentos {
   selecionado: Recebimento | null = null;
   recebimentoParaExcluir: Recebimento | null = null;
   mensagemExclusao = '';
+
+  constructor() {
+    // Ao chegar de uma notificação, abre o mesmo painel de detalhes do ícone de olho.
+    this.route.queryParamMap.subscribe(params => {
+      const id = params.get('detalhe');
+      if (id) this.selecionado = this.store.encontrar(id) ?? null;
+      else this.selecionado = null;
+    });
+  }
 
   get filtrados(): Recebimento[] {
     return this.store.recebimentos()
@@ -93,7 +104,17 @@ export class Recebimentos {
   irParaPagina(numero: number): void { if (numero >= 1 && numero <= this.totalPaginas) this.paginaAtual = numero; }
 
   ver(item: Recebimento): void { this.selecionado = item; }
-  fecharDetalhes(): void { this.selecionado = null; }
+  fecharDetalhes(): void {
+    this.selecionado = null;
+    if (this.route.snapshot.queryParamMap.has('detalhe')) {
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { detalhe: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      });
+    }
+  }
   solicitarExclusao(item: Recebimento): void {
     this.mensagemExclusao = '';
     this.recebimentoParaExcluir = item;

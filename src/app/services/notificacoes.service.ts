@@ -103,7 +103,7 @@ export class NotificacoesService {
       const cliente = servico ? this.clientes.encontrar(servico.clienteId)?.nome : undefined;
       const nomeCliente = cliente ?? 'Cliente não encontrado';
       const valor = recebimento.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      const rota = '/recebimentos/' + encodeURIComponent(recebimento.id) + '/editar';
+      const rota = '/recebimentos?detalhe=' + encodeURIComponent(recebimento.id);
 
       if (diferenca < 0) {
         const atraso = -diferenca;

@@ -36,7 +36,7 @@ describe('NotificacoesService', () => {
     expect(notificacoes.avisos().some(aviso => aviso.tipo === 'atendimento_amanha')).toBe(true);
     expect(notificacoes.avisos().some(aviso => aviso.tipo === 'recebimento_atrasado')).toBe(true);
     expect(notificacoes.avisos().find(aviso => aviso.tipo === 'recebimento_atrasado')?.rota)
-      .toBe('/recebimentos/recebimento-teste/editar');
+      .toBe('/recebimentos?detalhe=recebimento-teste');
 
     recebimentos.recebimentos.update(itens => itens.map(item => ({ ...item, status: 'concluido' as const })));
     expect(notificacoes.total()).toBe(1);
