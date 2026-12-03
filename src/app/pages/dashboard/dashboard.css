@@ -360,7 +360,7 @@
     white-space: normal;
     text-align: right;
   }
-
+}
 
 /* Evita que o dashboard ultrapasse a largura da tela */
 :host {
@@ -373,6 +373,7 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
+  box-sizing: border-box;
   overflow-x: hidden;
 }
 
@@ -390,38 +391,22 @@
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
 }
 
-.painel {
+.card-resumo {
+  color: inherit;
+  text-decoration: none;
   min-width: 0;
-  overflow: hidden;
 }
+.card-resumo:hover { border-color: #CBA27B; transform: translateY(-1px); }
+.card-resumo:focus-visible { outline: 3px solid #A83D10; outline-offset: 3px; }
 
-/* Mantém os SVGs dentro dos seus espaços */
-.dashboard svg {
-  display: block;
-  max-width: 100%;
-  flex-shrink: 0;
-}
-
-.icone-banner svg {
-  width: 125px;
-  height: 125px;
-  overflow: visible;
-}
+.painel { min-width: 0; overflow: hidden; }
+.dashboard svg { display: block; max-width: 100%; flex-shrink: 0; }
+.icone-banner svg { width: 125px; height: 125px; overflow: visible; }
 
 @media (max-width: 1100px) {
-  .resumo-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .painel-inferior {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  .resumo-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .painel-inferior { grid-template-columns: minmax(0, 1fr); }
 }
-
 @media (max-width: 650px) {
-  .resumo-cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
+  .resumo-cards { grid-template-columns: minmax(0, 1fr); }
 }

@@ -30,7 +30,7 @@
   <!-- Cards de resumo -->
   <section class="resumo-cards">
 
-    <article class="card-resumo">
+    <a class="card-resumo" routerLink="/clientes">
       <div class="icone-card">
         <svg viewBox="0 0 24 24" width="43" fill="none"
           stroke="currentColor" stroke-width="1.8">
@@ -43,11 +43,11 @@
 
       <div class="informacao-card">
         <span>Clientes</span>
-        <strong>{{ resumo.clientes ?? '—' }}</strong>
+        <strong>{{ resumo().clientes }}</strong>
       </div>
-    </article>
+    </a>
 
-    <article class="card-resumo">
+    <a class="card-resumo" routerLink="/servicos">
       <div class="icone-card">
         <svg viewBox="0 0 24 24" width="43" fill="none"
           stroke="currentColor" stroke-width="1.8">
@@ -58,11 +58,11 @@
 
       <div class="informacao-card">
         <span>Serviços</span>
-        <strong>{{ resumo.servicos ?? '—' }}</strong>
+        <strong>{{ resumo().servicos }}</strong>
       </div>
-    </article>
+    </a>
 
-    <article class="card-resumo">
+    <a class="card-resumo" routerLink="/agenda">
       <div class="icone-card">
         <svg viewBox="0 0 24 24" width="43" fill="none"
           stroke="currentColor" stroke-width="1.8">
@@ -73,11 +73,11 @@
 
       <div class="informacao-card">
         <span>Agendamentos (semana)</span>
-        <strong>{{ resumo.agendamentosSemana ?? '—' }}</strong>
+        <strong>{{ resumo().agendamentosSemana }}</strong>
       </div>
-    </article>
+    </a>
 
-    <article class="card-resumo">
+    <a class="card-resumo" routerLink="/recebimentos">
       <div class="icone-card destaque">
         <svg viewBox="0 0 24 24" width="43" fill="none"
           stroke="currentColor" stroke-width="1.8">
@@ -94,12 +94,10 @@
       <div class="informacao-card">
         <span>Recebimentos (mês)</span>
         <strong>
-          {{ resumo.recebimentosMes !== null
-            ? (resumo.recebimentosMes | currency:'BRL')
-            : '—' }}
+          {{ totalRecebimentosFormatado() }}
         </strong>
       </div>
-    </article>
+    </a>
 
   </section>
 
@@ -127,12 +125,12 @@
 
       <div class="lista-agendamentos">
 
-        @for (item of agendamentos; track item.id) {
+        @for (item of agendamentos(); track item.id) {
 
           <div class="item-agendamento">
 
             <div class="data-agendamento">
-              <span>{{ item.data | date:'EEE' }}</span>
+              <span>{{ item.data | date:'dd/MM' }}</span>
               <strong>{{ item.data | date:'dd' }}</strong>
             </div>
 
@@ -157,7 +155,7 @@
         } @empty {
 
           <div class="mensagem-vazia">
-            <p>Nenhum agendamento disponível.</p>
+            <p>Nenhum atendimento futuro agendado.</p>
           </div>
 
         }
@@ -182,7 +180,7 @@
 
       <div class="lista-atividades">
 
-        @for (item of atividades; track item.id) {
+        @for (item of atividades(); track item.id) {
 
           <div class="item-atividade">
 
@@ -214,7 +212,7 @@
             </p>
 
             <span class="horario-atividade">
-              {{ item.data | date:'dd/MM HH:mm' }}
+              {{ item.data | date:'dd/MM/yyyy' }}
             </span>
 
           </div>
@@ -222,7 +220,7 @@
         } @empty {
 
           <div class="mensagem-vazia">
-            <p>Nenhuma atividade registrada.</p>
+            <p>Nenhum recebimento ou alteração de status com data registrada.</p>
           </div>
 
         }
