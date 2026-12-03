@@ -97,7 +97,13 @@ export class Recebimentos implements OnInit {
   irParaPagina(numero: number): void { if (numero >= 1 && numero <= this.totalPaginas) this.paginaAtual = numero; }
 
   ver(item: Recebimento): void { this.selecionado = item; }
-  fecharDetalhes(): void { this.selecionado = null; }
+  fecharDetalhes(): void {
+    this.selecionado = null;
+    // Sai da URL de visualização, impedindo que o modal anterior reapareça.
+    if (this.route.snapshot.paramMap.has('id') || this.route.snapshot.queryParamMap.has('detalhe')) {
+      void this.router.navigate(['/recebimentos'], { replaceUrl: true });
+    }
+  }
   solicitarExclusao(item: Recebimento): void {
     this.mensagemExclusao = '';
     this.recebimentoParaExcluir = item;

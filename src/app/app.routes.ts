@@ -26,6 +26,7 @@ export const routes: Routes = [
       { path: 'agenda', component: Agenda },
       { path: 'recebimentos', component: Recebimentos },
       { path: 'recebimentos/novo', component: NovoRecebimento },
+      { path: 'recebimentos/:id/detalhes', component: Recebimentos },
       { path: 'recebimentos/:id/editar', component: NovoRecebimento },
       { path: 'configuracoes', component: Configuracoes }
     ]

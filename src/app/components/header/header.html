@@ -4,12 +4,10 @@
   <div class="header-search" role="search">
     <div class="search-container">
 
-    <lucide-icon
-      [img]="searchIcon"
+    <svg lucideSearch
       [size]="19"
       [strokeWidth]="1.8"
-      aria-hidden="true">
-    </lucide-icon>
+      aria-hidden="true"></svg>
 
     <input
       type="search"
@@ -79,20 +77,60 @@
   <!-- Notificações e perfil -->
   <div class="header-actions">
 
-    <!-- Notificações -->
-    <button
-      class="notification-button"
-      type="button"
-      aria-label="Notificações"
-      disabled>
+    <!-- Avisos do sistema: calculados pelos registros locais -->
+    <div class="notification-container" (keydown.escape)="fecharNotificacoes()">
+      <button
+        class="notification-button"
+        type="button"
+        (click)="alternarNotificacoes()"
+        [attr.aria-expanded]="notificacoesAbertas"
+        aria-controls="notifications-panel"
+        [attr.aria-label]="'Notificações: ' + notificacoes.total() + ' alertas ativos'">
+        <svg lucideBell [size]="21" aria-hidden="true"></svg>
+        @if (notificacoes.total() > 0) {
+          <span class="notification-count" aria-hidden="true">{{ notificacoes.total() > 99 ? '99+' : notificacoes.total() }}</span>
+        }
+      </button>
 
-      <lucide-icon
-        [img]="bellIcon"
-        [size]="21"
-        aria-hidden="true">
-      </lucide-icon>
+      @if (notificacoesAbertas) {
+        <section class="notifications-panel" id="notifications-panel" aria-label="Notificações do sistema">
+          <div class="notifications-heading">
+            <div>
+              <strong>Notificações</strong>
+              <small>{{ notificacoes.total() }} {{ notificacoes.total() === 1 ? 'alerta ativo' : 'alertas ativos' }}</small>
+            </div>
+            <button type="button" class="notification-close" (click)="fecharNotificacoes()" aria-label="Fechar notificações">×</button>
+          </div>
 
-    </button>
+          <div class="notifications-list">
+            @for (aviso of notificacoes.avisos(); track aviso.id) {
+              <button type="button" class="notification-item" (click)="abrirNotificacao(aviso.rota)">
+                <span class="notification-type" [class]="aviso.tipo" aria-hidden="true">
+                  @switch (aviso.tipo) {
+                    @case ('atendimento_hoje') { <span>▦</span> }
+                    @case ('atendimento_amanha') { <span>▦</span> }
+                    @case ('servico_atrasado') { <span>!</span> }
+                    @case ('recebimento_atrasado') { <span>!</span> }
+                    @case ('recebimento_proximo') { <span>$</span> }
+                  }
+                </span>
+                <span class="notification-text">
+                  <strong>{{ aviso.titulo }}</strong>
+                  <small>{{ aviso.descricao }}</small>
+                </span>
+                <span class="notification-arrow" aria-hidden="true">›</span>
+              </button>
+            } @empty {
+              <div class="notifications-empty">
+                <strong>Tudo em dia!</strong>
+                <span>Nenhum aviso para os registros atuais.</span>
+              </div>
+            }
+          </div>
+          <p class="notifications-footnote">Avisos calculados ao acessar o sistema. Não são notificações push.</p>
+        </section>
+      }
+    </div>
 
     <div class="header-divider"></div>
 
@@ -110,11 +148,9 @@
 
         <div class="avatar">
 
-          <lucide-icon
-            [img]="userIcon"
+          <svg lucideUserRound
             [size]="19"
-            aria-hidden="true">
-          </lucide-icon>
+            aria-hidden="true"></svg>
 
         </div>
 
@@ -123,12 +159,10 @@
           <span>{{ configuracoesStore.conta().nome }}</span>
         </div>
 
-        <lucide-icon
-          [img]="arrowIcon"
+        <svg lucideChevronDown
           [size]="16"
           aria-hidden="true"
-          [class.rotated]="menuAberto">
-        </lucide-icon>
+          [class.rotated]="menuAberto"></svg>
 
       </button>
 
@@ -149,11 +183,9 @@
             type="button"
             (click)="solicitarSaida()">
 
-            <lucide-icon
-              [img]="logoutIcon"
+            <svg lucideLogOut
               [size]="18"
-              aria-hidden="true">
-            </lucide-icon>
+              aria-hidden="true"></svg>
 
             Sair do sistema
 
@@ -173,7 +205,7 @@
 <dialog #logoutDialog class="logout-dialog" aria-labelledby="logout-title" aria-describedby="logout-description">
   <div class="logout-dialog-content">
     <span class="logout-dialog-icon" aria-hidden="true">
-      <lucide-icon [img]="logoutIcon" [size]="29"></lucide-icon>
+      <svg lucideLogOut [size]="29"></svg>
     </span>
     <h2 id="logout-title">Sair do sistema?</h2>
     <p id="logout-description">Deseja realmente sair da MT Montagens? Você será direcionado à página de login.</p>
