@@ -38,6 +38,12 @@ export class NovoServico implements OnInit {
   ngOnInit(): void {
     this.clienteService.listar().subscribe({ next: resposta => this.clientes.set(resposta.data ?? []) });
     this.idEdicao = this.route.snapshot.paramMap.get('id');
+    this.route.queryParamMap.subscribe(params => {
+      const dataPreSelecionada = params.get('data');
+      if (!this.idEdicao && dataPreSelecionada && /^\d{4}-\d{2}-\d{2}$/.test(dataPreSelecionada)) {
+        this.servico.dataInicio = `${dataPreSelecionada}T08:00`;
+      }
+    });
     if (this.idEdicao) {
       this.carregando.set(true);
       this.servicoService.buscarPorId(this.idEdicao).subscribe({

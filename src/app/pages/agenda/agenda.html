@@ -8,7 +8,7 @@
       </span>
       <div><h1>Agenda</h1><p>Organize os atendimentos e acompanhe os compromissos.</p></div>
     </div>
-    <a class="btn btn-primary" routerLink="/servicos/novo"><span aria-hidden="true">＋</span> Novo agendamento</a>
+    <a class="btn btn-primary" routerLink="/servicos/novo" [queryParams]="{ data: dataSelecionada }"><span aria-hidden="true">＋</span> Novo agendamento</a>
   </div>
 
   @if (mensagem) {
@@ -121,7 +121,7 @@
             <span aria-hidden="true">▦</span>
             <h3>Nenhum atendimento nesta data</h3>
             <p>Selecione outro dia ou cadastre um novo agendamento.</p>
-            <a routerLink="/servicos/novo">Novo agendamento</a>
+            <a routerLink="/servicos/novo" [queryParams]="{ data: dataSelecionada }">Novo agendamento</a>
           </div>
         }
       </div>
