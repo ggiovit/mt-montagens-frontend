@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Servico, ServicoService, StatusServico } from '../../services/servico.service';
 import { Recebimento, StatusRecebimento } from './recebimentos-store.service';
 
@@ -13,6 +13,8 @@ import { Recebimento, StatusRecebimento } from './recebimentos-store.service';
 })
 export class Recebimentos implements OnInit {
   private readonly servicoService = inject(ServicoService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   readonly servicos = signal<Servico[]>([]);
   readonly carregando = signal(false);
   readonly erro = signal('');
