@@ -145,9 +145,9 @@
           Lembrar de mim
         </label>
 
-        <a href="#" (click)="$event.preventDefault()">
+        <button type="button" class="link-recuperacao" (click)="abrirRecuperacao()">
           Esqueci minha senha
-        </a>
+        </button>
 
       </div>
 
@@ -170,3 +170,18 @@
   </section>
 
 </div>
+
+
+<dialog #recuperacaoDialog class="recuperacao-dialog" aria-labelledby="recuperacao-titulo" aria-describedby="recuperacao-descricao">
+  <div class="recuperacao-conteudo">
+    <div class="recuperacao-topo">
+      <span class="recuperacao-icone" aria-hidden="true"><svg lucideLock [size]="27"></svg></span>
+      <button type="button" class="recuperacao-fechar" aria-label="Fechar recuperação de acesso" (click)="fecharRecuperacao()">×</button>
+    </div>
+    <h2 id="recuperacao-titulo">Recuperação de acesso</h2>
+    <p id="recuperacao-descricao">A recuperação automática de senha por e-mail ainda não está disponível nesta versão da MT Montagens.</p>
+    <p>Para recuperar o acesso, entre em contato com o responsável técnico pelo sistema para solicitar a redefinição da senha.</p>
+    <div class="recuperacao-aviso" role="note">Nenhum e-mail será enviado por esta tela. A recuperação segura será disponibilizada após a integração com a API de autenticação.</div>
+    <button type="button" class="recuperacao-voltar" (click)="fecharRecuperacao()">Voltar ao login</button>
+  </div>
+</dialog>

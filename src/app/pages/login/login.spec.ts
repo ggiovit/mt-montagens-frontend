@@ -18,4 +18,14 @@ describe('Login', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('apresenta orientação real de recuperação sem simular envio', () => {
+    fixture.detectChanges();
+    const link = fixture.nativeElement.querySelector('.link-recuperacao') as HTMLButtonElement;
+    const dialogo = fixture.nativeElement.querySelector('dialog.recuperacao-dialog') as HTMLDialogElement;
+    expect(link).toBeTruthy();
+    expect(dialogo).toBeTruthy();
+    expect(dialogo.textContent).toContain('Recuperação de acesso');
+    expect(dialogo.textContent).toContain('Nenhum e-mail será enviado');
+  });
 });
