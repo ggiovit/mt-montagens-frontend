@@ -147,7 +147,7 @@
           <button
             class="logout-button"
             type="button"
-            (click)="sair()">
+            (click)="solicitarSaida()">
 
             <lucide-icon
               [img]="logoutIcon"
@@ -168,3 +168,18 @@
   </div>
 
 </header>
+
+<!-- Modal nativo integrado ao design; sem window.confirm/alert -->
+<dialog #logoutDialog class="logout-dialog" aria-labelledby="logout-title" aria-describedby="logout-description">
+  <div class="logout-dialog-content">
+    <span class="logout-dialog-icon" aria-hidden="true">
+      <lucide-icon [img]="logoutIcon" [size]="29"></lucide-icon>
+    </span>
+    <h2 id="logout-title">Sair do sistema?</h2>
+    <p id="logout-description">Deseja realmente sair da MT Montagens? Você será direcionado à página de login.</p>
+    <div class="logout-dialog-buttons">
+      <button type="button" class="logout-cancel" (click)="cancelarSaida()" autofocus>Cancelar</button>
+      <button type="button" class="logout-confirm" (click)="confirmarSaida()">Sim, sair</button>
+    </div>
+  </div>
+</dialog>

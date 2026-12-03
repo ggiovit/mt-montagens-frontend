@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, ViewChild, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ClientesStore } from '../../pages/clientes/clientes-store.service';
 import { ServicosStore } from '../../pages/servicos/servicos-store.service';
@@ -30,6 +30,8 @@ export class Header {
   readonly arrowIcon = ChevronDown;
   readonly logoutIcon = LogOut;
   readonly searchIcon = Search;
+
+  @ViewChild('logoutDialog') private logoutDialog!: ElementRef<HTMLDialogElement>;
 
   readonly paginas = [
     { nome: 'Dashboard', rota: '/dashboard', termos: ['dashboard', 'inicio', 'painel'] },
@@ -147,11 +149,26 @@ export class Header {
     this.menuAberto = false;
   }
 
-  sair(): void {
-    localStorage.removeItem('token');
-    sessionStorage.removeItem('token');
-
+  solicitarSaida(): void {
     this.menuAberto = false;
-    this.router.navigate(['/login']);
+    this.resultadosAbertos = false;
+    this.logoutDialog.nativeElement.showModal();
+  }
+
+  cancelarSaida(): void {
+    this.logoutDialog.nativeElement.close();
+  }
+
+  confirmarSaida(): void {
+    this.logoutDialog.nativeElement.close();
+
+    // Encerramento demonstrativo no frontend. A API de autenticação
+    // precisará invalidar a sessão real quando estiver integrada.
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem('token');
+      window.sessionStorage.removeItem('token');
+    }
+    this.buscaGlobal.definir('');
+    void this.router.navigate(['/login']);
   }
 }
