@@ -1,5 +1,5 @@
 
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, ViewChild, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
@@ -28,6 +28,7 @@ import {
 }) 
 
 export class Login {
+  @ViewChild('recuperacaoDialog') private recuperacaoDialog!: ElementRef<HTMLDialogElement>;
   private fb = inject(FormBuilder);
   private router = inject(Router);
 
@@ -39,6 +40,14 @@ export class Login {
     senha: ['', Validators.required],
     lembrar: [false]
   });
+
+  abrirRecuperacao(): void {
+    this.recuperacaoDialog.nativeElement.showModal();
+  }
+
+  fecharRecuperacao(): void {
+    this.recuperacaoDialog.nativeElement.close();
+  }
 
   alternarSenha() {
     this.mostrarSenha.update(valor => !valor);
