@@ -4,6 +4,7 @@ import { ClientesStore } from '../../pages/clientes/clientes-store.service';
 import { ServicosStore } from '../../pages/servicos/servicos-store.service';
 import { RecebimentosStore } from '../../pages/recebimentos/recebimentos-store.service';
 import { BuscaGlobalService } from '../../services/busca-global.service';
+import { ConfiguracoesStore } from '../../pages/configuracoes/configuracoes-store.service';
 import { Router } from '@angular/router';
 
 import {
@@ -46,6 +47,7 @@ export class Header {
   menuAberto = false;
   resultadosAbertos = false;
   readonly buscaGlobal = inject(BuscaGlobalService);
+  readonly configuracoesStore = inject(ConfiguracoesStore);
   readonly clientesStore = inject(ClientesStore);
   private readonly servicosStore = inject(ServicosStore);
   private readonly recebimentosStore = inject(RecebimentosStore);
