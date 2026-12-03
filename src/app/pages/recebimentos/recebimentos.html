@@ -74,7 +74,6 @@
             <th scope="col">Cliente</th>
             <th scope="col">Serviço</th>
             <th scope="col">Data</th>
-            <th scope="col">Forma de pagamento</th>
             <th scope="col">Valor</th>
             <th scope="col">Status</th>
             <th scope="col" class="actions-title">Ações</th>
@@ -86,12 +85,6 @@
               <td class="name-cell">{{ nomeCliente(recebimento) }}</td>
               <td>{{ nomeServico(recebimento) }}</td>
               <td>{{ dataFormatada(recebimento.data) }}</td>
-              <td><span class="payment-cell">
-                @if (recebimento.formaPagamento === 'pix') { <span class="payment-icon" aria-hidden="true">◇</span> }
-                @else if (recebimento.formaPagamento === 'boleto') { <span class="payment-icon" aria-hidden="true">▥</span> }
-                @else { <span class="payment-icon" aria-hidden="true">▤</span> }
-                {{ formaTexto(recebimento.formaPagamento) }}
-              </span></td>
               <td class="money">{{ dinheiro(recebimento.valor) }}</td>
               <td><span class="status-badge" [class]="'status-badge ' + recebimento.status">{{ statusTexto(recebimento.status) }}</span></td>
               <td class="actions-cell">
@@ -139,7 +132,6 @@
         <dt>Cliente</dt><dd>{{ nomeCliente(recebimento) }}</dd>
         <dt>Serviço</dt><dd>{{ nomeServico(recebimento) }}</dd>
         <dt>Data</dt><dd>{{ dataFormatada(recebimento.data) }}</dd>
-        <dt>Forma de pagamento</dt><dd>{{ formaTexto(recebimento.formaPagamento) }}</dd>
         <dt>Valor</dt><dd>{{ dinheiro(recebimento.valor) }}</dd>
         <dt>Status</dt><dd>{{ statusTexto(recebimento.status) }}</dd>
         <dt>Observações</dt><dd>{{ recebimento.observacoes || 'Não informadas' }}</dd>

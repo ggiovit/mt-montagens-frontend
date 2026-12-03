@@ -54,7 +54,7 @@
           @for (recebimento of recebimentosEncontrados; track recebimento.id) {
             <button type="button" class="search-result" (click)="irParaResultados('/recebimentos')">
               <strong>{{ recebimento.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) }}</strong>
-              <small>{{ recebimento.status === 'concluido' ? 'Concluído' : 'Pendente' }} · {{ recebimento.formaPagamento.toUpperCase() }}</small>
+            <small>{{ recebimento.status === 'concluido' ? 'Concluído' : 'Pendente' }}</small>
             </button>
           }
         }

@@ -27,23 +27,21 @@
         @if (telefoneModel.invalid && telefoneModel.touched) { <small class="error">Informe um telefone com DDD.</small> }
       </div>
       <div class="field">
-        <label for="email">E-mail <span class="optional">(opcional)</span></label>
-        <input id="email" name="email" type="email" email [(ngModel)]="cliente.email" #emailModel="ngModel" placeholder="exemplo@cliente.com" autocomplete="email" [attr.aria-invalid]="emailModel.invalid && emailModel.touched"/>
-        @if (emailModel.invalid && emailModel.touched) { <small class="error">Informe um endereço de e-mail válido.</small> }
-      </div>
-      <div class="field">
         <label for="endereco">Endereço <span class="optional">(opcional)</span></label>
         <input id="endereco" name="endereco" [(ngModel)]="cliente.endereco" placeholder="Rua, número, bairro e cidade" autocomplete="street-address"/>
       </div>
     </div>
+    @if (erro()) {
+      <p class="error" role="alert">{{ erro() }}</p>
+    }
     <div class="form-footer">
       <span><span class="required">*</span> Campos obrigatórios</span>
       <div class="buttons">
         <a class="btn btn-secondary" routerLink="/clientes">Cancelar</a>
-        <button class="btn btn-primary" type="submit">{{ editando ? 'Salvar alterações' : 'Salvar cliente' }}</button>
+        <button class="btn btn-primary" type="submit" [disabled]="salvando() || carregando()">
+          {{ salvando() ? 'Salvando...' : (editando ? 'Salvar alterações' : 'Salvar cliente') }}
+        </button>
       </div>
     </div>
   </form>
-
-  <p class="demo-note">Modo de demonstração: os dados são armazenados apenas neste navegador.</p>
 </section>

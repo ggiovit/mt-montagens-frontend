@@ -1,8 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ClientesStore } from '../clientes/clientes-store.service';
-import { Servico, ServicosStore, StatusServico } from '../servicos/servicos-store.service';
+import { AgendaService, Compromisso } from '../../services/agenda.service';
+import { ServicoService, StatusServico } from '../../services/servico.service';
+
+type AgendaItem = Compromisso & { id: string; dataInicio: string; dataFim: string; clienteId: string | null; titulo: string; descricao: string; status: StatusServico };
 
 interface DiaCalendario {
   data: string;
@@ -20,10 +22,13 @@ interface DiaCalendario {
   templateUrl: './agenda.html',
   styleUrl: './agenda.css'
 })
-export class Agenda {
-  readonly servicosStore = inject(ServicosStore);
+export class Agenda implements OnInit {
+  private readonly agendaService = inject(AgendaService);
+  private readonly servicoService = inject(ServicoService);
+  readonly compromissos = signal<AgendaItem[]>([]);
+  readonly carregando = signal(false);
+  readonly erro = signal('');
   private readonly route = inject(ActivatedRoute);
-  private readonly clientesStore = inject(ClientesStore);
   readonly diasSemana = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
   readonly legenda = [
     { status: 'agendado', nome: 'Agendado', descricao: 'Serviço confirmado na agenda' },
@@ -37,12 +42,26 @@ export class Agenda {
   dataSelecionada = this.paraISO(this.hoje);
   mesExibido = new Date(this.hoje.getFullYear(), this.hoje.getMonth(), 1);
   menuAberto: string | null = null;
-  reagendando: Servico | null = null;
-  cancelando: Servico | null = null;
+  reagendando: AgendaItem | null = null;
+  cancelando: AgendaItem | null = null;
   inicioReagendado = '';
   fimReagendado = '';
   erroReagendamento = '';
   mensagem = '';
+
+  ngOnInit(): void { this.carregarAgenda(); }
+
+  private carregarAgenda(): void {
+    this.carregando.set(true);
+    this.agendaService.consultar({ visao: 'mes', data: this.paraISO(this.mesExibido) }).subscribe({
+      next: resposta => { this.compromissos.set(resposta.data.compromissos.map(item => this.adaptar(item))); this.carregando.set(false); },
+      error: () => { this.erro.set('Não foi possível carregar a agenda.'); this.carregando.set(false); }
+    });
+  }
+
+  private adaptar(item: Compromisso): AgendaItem {
+    return { ...item, id: item.eventoId, dataInicio: item.data, dataFim: item.dataFim ?? '', clienteId: item.cliente?.id ?? null, titulo: item.titulo, descricao: item.descricao, status: item.statusServico };
+  }
 
   constructor() {
     this.route.queryParamMap.subscribe(params => {
@@ -78,7 +97,7 @@ export class Agenda {
     const primeiro = new Date(this.mesExibido.getFullYear(), this.mesExibido.getMonth(), 1);
     const ultimoDia = new Date(primeiro.getFullYear(), primeiro.getMonth() + 1, 0).getDate();
     const quantidade = Math.ceil((primeiro.getDay() + ultimoDia) / 7) * 7;
-    const eventos = this.servicosStore.servicos();
+    const eventos = this.compromissos();
     return Array.from({ length: quantidade }, (_, indice) => {
       const dia = new Date(primeiro.getFullYear(), primeiro.getMonth(), indice - primeiro.getDay() + 1);
       const data = this.paraISO(dia);
@@ -93,8 +112,8 @@ export class Agenda {
     });
   }
 
-  get atendimentosDoDia(): Servico[] {
-    return this.servicosStore.servicos()
+  get atendimentosDoDia(): AgendaItem[] {
+    return this.compromissos()
       .filter(servico => servico.dataInicio.startsWith(this.dataSelecionada))
       .sort((a, b) => a.dataInicio.localeCompare(b.dataInicio));
   }
@@ -104,6 +123,7 @@ export class Agenda {
       this.mesExibido.getFullYear(), this.mesExibido.getMonth() + diferenca, 1
     );
     this.dataSelecionada = this.paraISO(this.mesExibido);
+    this.carregarAgenda();
     this.fecharAcoes();
   }
 
@@ -114,23 +134,23 @@ export class Agenda {
     this.fecharAcoes();
   }
 
-  cliente(servico: Servico): string {
-    return this.clientesStore.encontrar(servico.clienteId)?.nome ?? 'Cliente não encontrado';
+  cliente(servico: AgendaItem): string {
+    return servico.cliente?.nome ?? 'Cliente não encontrado';
   }
 
-  endereco(servico: Servico): string {
-    return this.clientesStore.encontrar(servico.clienteId)?.endereco || 'Endereço não informado';
+  endereco(servico: AgendaItem): string {
+    return servico.endereco || 'Endereço não informado';
   }
 
   hora(data: string): string {
     return data.includes('T') ? data.split('T')[1].slice(0, 5) : '—';
   }
 
-  statusVisual(servico: Servico): string {
-    return servico.status === 'agendado' && servico.reagendado ? 'reagendado' : servico.status;
+  statusVisual(servico: AgendaItem): string {
+    return servico.status;
   }
 
-  rotuloStatus(servico: Servico): string {
+  rotuloStatus(servico: AgendaItem): string {
     return this.legenda.find(item => item.status === this.statusVisual(servico))?.nome ?? 'Agendado';
   }
 
@@ -145,7 +165,7 @@ export class Agenda {
     this.erroReagendamento = '';
   }
 
-  iniciarReagendamento(servico: Servico): void {
+  iniciarReagendamento(servico: AgendaItem): void {
     this.fecharAcoes();
     this.mensagem = '';
     this.reagendando = servico;
@@ -165,12 +185,13 @@ export class Agenda {
       this.erroReagendamento = 'Altere a data ou o horário para reagendar.';
       return;
     }
-    this.servicosStore.reagendar(servico.id, this.inicioReagendado, this.fimReagendado);
-    this.selecionarDia(this.inicioReagendado.slice(0, 10));
-    this.mensagem = 'Atendimento reagendado com sucesso.';
+    this.servicoService.reagendar(servico.servicoId, { dataInicio: this.inicioReagendado, dataFim: this.fimReagendado }).subscribe({
+      next: () => { this.fecharAcoes(); this.selecionarDia(this.inicioReagendado.slice(0, 10)); this.carregarAgenda(); this.mensagem = 'A agenda foi atualizada.'; },
+      error: () => { this.erroReagendamento = 'Não foi possível atualizar a agenda.'; }
+    });
   }
 
-  iniciarCancelamento(servico: Servico): void {
+  iniciarCancelamento(servico: AgendaItem): void {
     this.fecharAcoes();
     this.mensagem = '';
     this.cancelando = servico;
@@ -178,17 +199,17 @@ export class Agenda {
 
   confirmarCancelamento(): void {
     if (!this.cancelando) return;
-    this.servicosStore.alterarStatus(this.cancelando.id, 'cancelado');
-    this.fecharAcoes();
-    this.mensagem = 'Atendimento cancelado. O registro permanece no histórico de serviços.';
+    this.servicoService.alterarStatus(this.cancelando.servicoId, 'cancelado').subscribe({
+      next: () => { this.fecharAcoes(); this.carregarAgenda(); this.mensagem = 'Atendimento cancelado.'; },
+      error: () => { this.erro.set('Não foi possível cancelar o atendimento.'); }
+    });
   }
 
-  atualizarStatus(servico: Servico, status: StatusServico): void {
-    this.servicosStore.alterarStatus(servico.id, status);
-    this.fecharAcoes();
-    this.mensagem = status === 'concluido'
-      ? 'Atendimento marcado como concluído.'
-      : status === 'em_andamento' ? 'Atendimento marcado como em andamento.' : 'Status atualizado.';
+  atualizarStatus(servico: AgendaItem, status: StatusServico): void {
+    this.servicoService.alterarStatus(servico.servicoId, status).subscribe({
+      next: () => { this.fecharAcoes(); this.carregarAgenda(); this.mensagem = status === 'concluido' ? 'Atendimento marcado como concluído.' : status === 'em_andamento' ? 'Atendimento marcado como em andamento.' : 'Status atualizado.'; },
+      error: () => { this.erro.set('Não foi possível atualizar o status.'); }
+    });
   }
 
   private paraISO(data: Date): string {

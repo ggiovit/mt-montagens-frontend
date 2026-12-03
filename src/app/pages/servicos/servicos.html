@@ -98,7 +98,8 @@
       </nav>
     </div>
   </div>
-  <p class="demo-note">Modo de demonstração: os dados são armazenados apenas neste navegador, sem conexão com o MongoDB.</p>
+  @if (carregando()) { <p class="demo-note">Carregando serviços...</p> }
+  @if (erro()) { <p class="error">{{ erro() }}</p> }
 </section>
 
 @if (selecionado; as servico) {

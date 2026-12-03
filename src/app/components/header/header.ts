@@ -73,16 +73,12 @@ export class Header {
       .filter(recebimento => {
         const servico = this.servicosStore.encontrar(recebimento.servicoId);
         const cliente = servico ? this.clientesStore.encontrar(servico.clienteId) : undefined;
-        const formaPagamento: Record<string, string> = {
-          pix: 'PIX', credito: 'Cartão de crédito', debito: 'Cartão de débito',
-          boleto: 'Boleto', dinheiro: 'Dinheiro', transferencia: 'Transferência'
-        };
         const status = recebimento.status === 'concluido' ? 'Concluído' : 'Pendente';
         const valor = recebimento.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         const [ano, mes, dia] = recebimento.data.split('-');
         const dataFormatada = ano && mes && dia ? dia + '/' + mes + '/' + ano : recebimento.data;
         return this.buscaGlobal.corresponde([
-          cliente?.nome ?? '', servico?.titulo ?? '', formaPagamento[recebimento.formaPagamento] ?? '',
+          cliente?.nome ?? '', servico?.titulo ?? '',
           status, valor, recebimento.data, dataFormatada, recebimento.observacoes
         ]);
       })

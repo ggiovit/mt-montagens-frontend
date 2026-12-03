@@ -1,7 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Cliente, ClientesStore } from './clientes-store.service';
+import { Cliente, ClienteService } from '../../services/cliente.service';
 
 @Component({
   selector: 'app-clientes',
@@ -10,22 +10,43 @@ import { Cliente, ClientesStore } from './clientes-store.service';
   templateUrl: './clientes.html',
   styleUrl: './clientes.css'
 })
-export class Clientes {
-  readonly store = inject(ClientesStore);
+export class Clientes implements OnInit {
+  private readonly clienteService = inject(ClienteService);
+  readonly clientes = signal<Cliente[]>([]);
+  readonly carregando = signal(false);
+  readonly erro = signal('');
+
   readonly itensPorPagina = 5;
   busca = '';
   paginaAtual = 1;
   ordem: 'asc' | 'desc' = 'asc';
   clienteSelecionado: Cliente | null = null;
-  clienteParaExcluir: Cliente | null = null;
-  mensagemExclusao = '';
+
+  ngOnInit(): void {
+    this.carregarClientes();
+  }
+
+  carregarClientes(): void {
+    this.carregando.set(true);
+    this.erro.set('');
+    this.clienteService.listar().subscribe({
+      next: resposta => {
+        this.clientes.set(resposta.data ?? []);
+        this.carregando.set(false);
+      },
+      error: () => {
+        this.erro.set('Não foi possível carregar os clientes. Tente novamente.');
+        this.carregando.set(false);
+      }
+    });
+  }
 
   get filtrados(): Cliente[] {
     const termo = this.normalizar(this.busca);
-    return this.store.clientes()
+    return this.clientes()
       .filter(cliente =>
-        [cliente.nome, cliente.telefone, cliente.email, cliente.endereco]
-          .some(valor => this.normalizar(valor).includes(termo))
+        [cliente.nome, cliente.telefone, cliente.endereco]
+          .some(valor => this.normalizar(valor ?? '').includes(termo))
       )
       .sort((a, b) => this.ordem === 'asc'
         ? a.nome.localeCompare(b.nome, 'pt-BR')
@@ -80,25 +101,6 @@ export class Clientes {
 
   fecharDetalhes(): void {
     this.clienteSelecionado = null;
-  }
-
-  solicitarExclusao(cliente: Cliente): void {
-    this.mensagemExclusao = '';
-    this.clienteParaExcluir = cliente;
-  }
-
-  cancelarExclusao(): void {
-    this.clienteParaExcluir = null;
-  }
-
-  confirmarExclusao(): void {
-    const cliente = this.clienteParaExcluir;
-    if (!cliente) return;
-    this.store.excluir(cliente.id);
-    this.clienteParaExcluir = null;
-    this.mensagemExclusao = 'Cliente ' + cliente.nome + ' excluído com sucesso.';
-    this.paginaAtual = Math.min(this.paginaAtual, this.totalPaginas);
-    this.fecharDetalhes();
   }
 
   private normalizar(texto: string): string {

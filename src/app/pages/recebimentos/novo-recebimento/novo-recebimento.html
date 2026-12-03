@@ -20,23 +20,16 @@
         <label for="servicoId">Serviço e cliente <span class="required">*</span></label>
         <select id="servicoId" name="servicoId" [(ngModel)]="dados.servicoId" #servicoModel="ngModel" required [attr.aria-invalid]="servicoModel.invalid && servicoModel.touched">
           <option value="">Selecione um serviço</option>
-          @for (servico of servicos.servicos(); track servico.id) {
+          @for (servico of servicos(); track servico.id) {
             <option [value]="servico.id">{{ servico.titulo }} — {{ clienteDoServico(servico.id) }}</option>
           }
         </select>
         @if (servicoModel.invalid && servicoModel.touched) { <small class="error">Selecione o serviço relacionado ao recebimento.</small> }
-        <small class="hint">Um serviço pode ter mais de um recebimento, como em pagamentos parciais.</small>
       </div>
       <div class="field">
         <label for="data">Data do recebimento ou vencimento <span class="required">*</span></label>
         <input id="data" name="data" type="date" [(ngModel)]="dados.data" #dataModel="ngModel" required [attr.aria-invalid]="dataModel.invalid && dataModel.touched">
         @if (dataModel.invalid && dataModel.touched) { <small class="error">Informe uma data válida.</small> }
-      </div>
-      <div class="field">
-        <label for="formaPagamento">Forma de pagamento <span class="required">*</span></label>
-        <select id="formaPagamento" name="formaPagamento" [(ngModel)]="dados.formaPagamento" required>
-          @for (forma of formas; track forma.valor) { <option [value]="forma.valor">{{ forma.nome }}</option> }
-        </select>
       </div>
       <div class="field">
         <label for="valor">Valor (R$) <span class="required">*</span></label>

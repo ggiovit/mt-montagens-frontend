@@ -34,19 +34,12 @@
     </label>
   </div>
 
-  @if (clienteParaExcluir; as cliente) {
-    <div class="delete-banner" role="group" aria-label="Confirmar exclusão de cliente">
-      <div class="delete-message"><strong>Excluir {{ cliente.nome }}?</strong><span>Esta ação não pode ser desfeita.</span></div>
+  @if (erro()) {
+    <div class="delete-banner" role="alert">
+      <div class="delete-message"><strong>Erro ao carregar</strong><span>{{ erro() }}</span></div>
       <div class="delete-buttons">
-        <button type="button" class="delete-cancel" (click)="cancelarExclusao()">Cancelar</button>
-        <button type="button" class="delete-confirm" (click)="confirmarExclusao()">Sim, excluir</button>
+        <button type="button" class="delete-cancel" (click)="carregarClientes()">Tentar novamente</button>
       </div>
-    </div>
-  }
-  @if (mensagemExclusao) {
-    <div class="success-banner" role="status">
-      <span>{{ mensagemExclusao }}</span>
-      <button type="button" aria-label="Dispensar mensagem" (click)="mensagemExclusao = ''">×</button>
     </div>
   }
 
@@ -94,15 +87,14 @@
                   <a class="icon-action" [routerLink]="['/clientes', cliente.id, 'editar']" [attr.aria-label]="'Editar ' + cliente.nome" title="Editar">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4l11-11-4-4L4 16v4Z"/><path d="m13 7 4 4"/></svg>
                   </a>
-                  <button type="button" class="icon-action danger" (click)="solicitarExclusao(cliente)" [attr.aria-label]="'Excluir ' + cliente.nome" title="Excluir">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg>
-                  </button>
                 </div>
               </td>
             </tr>
           } @empty {
             <tr>
-              <td colspan="4" class="empty-state">Nenhum cliente encontrado. Experimente outra pesquisa ou cadastre um novo cliente.</td>
+              <td colspan="4" class="empty-state">
+                {{ carregando() ? 'Carregando clientes...' : 'Nenhum cliente encontrado. Experimente outra pesquisa ou cadastre um novo cliente.' }}
+              </td>
             </tr>
           }
         </tbody>
@@ -120,8 +112,6 @@
       </nav>
     </div>
   </div>
-
-  <p class="demo-note">Modo de demonstração: os cadastros desta tela são armazenados somente neste navegador, não no MongoDB.</p>
 </section>
 
 @if (clienteSelecionado; as cliente) {
@@ -134,7 +124,6 @@
       <dl>
         <dt>Nome completo</dt><dd>{{ cliente.nome }}</dd>
         <dt>Telefone</dt><dd>{{ cliente.telefone }}</dd>
-        <dt>E-mail</dt><dd>{{ cliente.email || 'Não informado' }}</dd>
         <dt>Endereço</dt><dd>{{ cliente.endereco || 'Não informado' }}</dd>
       </dl>
       <div class="dialog-actions">

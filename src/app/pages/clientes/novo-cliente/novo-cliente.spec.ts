@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { NovoCliente } from './novo-cliente';
 
@@ -9,7 +11,7 @@ describe('NovoCliente', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [NovoCliente],
-      providers: [provideRouter([])]
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
     }).compileComponents();
     fixture = TestBed.createComponent(NovoCliente);
     component = fixture.componentInstance;
