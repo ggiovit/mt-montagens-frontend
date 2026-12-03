@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { combineLatest } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ClientesStore } from '../clientes/clientes-store.service';
@@ -29,11 +30,12 @@ export class Recebimentos {
   mensagemExclusao = '';
 
   constructor() {
-    // Ao chegar de uma notificação, abre o mesmo painel de detalhes do ícone de olho.
-    this.route.queryParamMap.subscribe(params => {
-      const id = params.get('detalhe');
-      if (id) this.selecionado = this.store.encontrar(id) ?? null;
-      else this.selecionado = null;
+    // A rota de detalhes abre exclusivamente a visualização (ícone de olho).
+    // Acompanhamos ambas as rotas para atualizar o modal ao mudar de notificação
+    // sem destruir e recriar o componente Angular.
+    combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(([params, query]) => {
+      const id = params.get('id') ?? query.get('detalhe');
+      this.selecionado = id ? this.store.encontrar(id) ?? null : null;
     });
   }
 
@@ -106,13 +108,9 @@ export class Recebimentos {
   ver(item: Recebimento): void { this.selecionado = item; }
   fecharDetalhes(): void {
     this.selecionado = null;
-    if (this.route.snapshot.queryParamMap.has('detalhe')) {
-      void this.router.navigate([], {
-        relativeTo: this.route,
-        queryParams: { detalhe: null },
-        queryParamsHandling: 'merge',
-        replaceUrl: true
-      });
+    // Sai da URL de visualização, impedindo que o modal anterior reapareça.
+    if (this.route.snapshot.paramMap.has('id') || this.route.snapshot.queryParamMap.has('detalhe')) {
+      void this.router.navigate(['/recebimentos'], { replaceUrl: true });
     }
   }
   solicitarExclusao(item: Recebimento): void {
