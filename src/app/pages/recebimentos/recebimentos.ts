@@ -1,9 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ClientesStore } from '../clientes/clientes-store.service';
-import { ServicosStore } from '../servicos/servicos-store.service';
-import { Recebimento, RecebimentosStore, StatusRecebimento, FormaPagamento } from './recebimentos-store.service';
+import { Servico, ServicoService, StatusServico } from '../../services/servico.service';
+import { Recebimento, StatusRecebimento } from './recebimentos-store.service';
 
 @Component({
   selector: 'app-recebimentos',
@@ -12,10 +11,11 @@ import { Recebimento, RecebimentosStore, StatusRecebimento, FormaPagamento } fro
   templateUrl: './recebimentos.html',
   styleUrl: './recebimentos.css'
 })
-export class Recebimentos {
-  readonly store = inject(RecebimentosStore);
-  private readonly servicosStore = inject(ServicosStore);
-  private readonly clientesStore = inject(ClientesStore);
+export class Recebimentos implements OnInit {
+  private readonly servicoService = inject(ServicoService);
+  readonly servicos = signal<Servico[]>([]);
+  readonly carregando = signal(false);
+  readonly erro = signal('');
 
   readonly itensPorPagina = 5;
   dataInicio = '';
@@ -26,8 +26,20 @@ export class Recebimentos {
   recebimentoParaExcluir: Recebimento | null = null;
   mensagemExclusao = '';
 
+  ngOnInit(): void {
+    this.carregando.set(true);
+    this.servicoService.listar().subscribe({
+      next: resposta => { this.servicos.set(resposta.data ?? []); this.carregando.set(false); },
+      error: () => { this.erro.set('Não foi possível carregar os dados financeiros.'); this.carregando.set(false); }
+    });
+  }
+
+  private comoRecebimento(servico: Servico): Recebimento {
+    return { id: servico.id, servicoId: servico.id, data: servico.dataInicio.slice(0, 10), valor: servico.valor ?? 0, status: servico.status === 'concluido' ? 'concluido' : 'pendente', observacoes: servico.descricao ?? '' };
+  }
+
   get filtrados(): Recebimento[] {
-    return this.store.recebimentos()
+    return this.servicos().map(servico => this.comoRecebimento(servico))
       .filter(item =>
         (this.filtroStatus === 'todos' || item.status === this.filtroStatus) &&
         (!this.dataInicio || item.data >= this.dataInicio) &&
@@ -59,12 +71,12 @@ export class Recebimentos {
   get fimExibicao(): number { return Math.min(this.pagina * this.itensPorPagina, this.filtrados.length); }
 
   nomeCliente(item: Recebimento): string {
-    const servico = this.servicosStore.encontrar(item.servicoId);
-    return servico ? this.clientesStore.encontrar(servico.clienteId)?.nome ?? 'Cliente não encontrado' : 'Serviço não encontrado';
+    const servico = this.servicos().find(itemServico => itemServico.id === item.servicoId);
+    return servico?.clienteId ? 'Cliente vinculado ao serviço' : 'Cliente não informado';
   }
 
   nomeServico(item: Recebimento): string {
-    return this.servicosStore.encontrar(item.servicoId)?.titulo ?? 'Serviço não encontrado';
+    return this.servicos().find(servico => servico.id === item.servicoId)?.titulo ?? 'Serviço não encontrado';
   }
 
   dataFormatada(data: string): string {
@@ -74,14 +86,6 @@ export class Recebimentos {
 
   dinheiro(valor: number): string {
     return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  }
-
-  formaTexto(forma: FormaPagamento): string {
-    const textos: Record<FormaPagamento, string> = {
-      pix: 'PIX', credito: 'Cartão de crédito', debito: 'Cartão de débito',
-      boleto: 'Boleto', dinheiro: 'Dinheiro', transferencia: 'Transferência'
-    };
-    return textos[forma] ?? forma;
   }
 
   statusTexto(status: StatusRecebimento): string {
@@ -102,10 +106,8 @@ export class Recebimentos {
   confirmarExclusao(): void {
     const item = this.recebimentoParaExcluir;
     if (!item) return;
-    this.store.excluir(item.id);
     this.recebimentoParaExcluir = null;
     this.fecharDetalhes();
-    this.mensagemExclusao = 'Recebimento excluído com sucesso.';
-    this.paginaAtual = Math.min(this.paginaAtual, this.totalPaginas);
+    this.mensagemExclusao = 'Recebimentos são derivados dos serviços e não podem ser excluídos separadamente.';
   }
 }
