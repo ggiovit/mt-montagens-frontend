@@ -1,1 +1,126 @@
-<p>servicos works!</p>
+<section class="servicos-page">
+  <div class="page-heading">
+    <div class="heading-title">
+      <span class="heading-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14 7 3-3 3 3-3 3M4 20l9-9M5 4l15 15M3 6l3-3 4 4-3 3"/></svg>
+      </span>
+      <div><h1>Serviços</h1><p>Gerencie os serviços, acompanhe o status e mantenha os atendimentos organizados.</p></div>
+    </div>
+    <a class="btn btn-primary" routerLink="/servicos/novo"><span aria-hidden="true">＋</span> Novo serviço</a>
+  </div>
+
+  <div class="filters-card">
+    <div class="status-filters" role="group" aria-label="Filtrar serviços por status">
+      <strong>Status:</strong>
+      <button type="button" [class.active]="filtroStatus === 'todos'" [attr.aria-pressed]="filtroStatus === 'todos'" (click)="filtrarStatus('todos')">Todos</button>
+      @for (opcao of statusOptions; track opcao.value) {
+        <button type="button" [class.active]="filtroStatus === opcao.value" [attr.aria-pressed]="filtroStatus === opcao.value" (click)="filtrarStatus(opcao.value)">
+          <span class="status-dot" [class]="'status-dot ' + opcao.value" aria-hidden="true"></span>
+          {{ opcao.label }}
+        </button>
+      }
+    </div>
+    <label class="period-filter">
+      <span>Período</span>
+      <select [(ngModel)]="periodo" (ngModelChange)="mudarFiltro()" aria-label="Filtrar por período">
+        <option value="todos">Todos</option><option value="semana">Esta semana</option><option value="mes">Este mês</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="search-row">
+    <label class="search-field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>
+      <span class="sr-only">Buscar serviço ou cliente</span>
+      <input type="search" [(ngModel)]="busca" (ngModelChange)="mudarFiltro()" placeholder="Buscar por cliente ou tipo de serviço..." autocomplete="off">
+    </label>
+  </div>
+
+  @if (servicoParaExcluir; as servico) {
+    <div class="delete-banner" role="group" aria-label="Confirmar exclusão de serviço">
+      <div class="delete-message"><strong>Excluir {{ servico.titulo }}?</strong><span>Esta ação não pode ser desfeita.</span></div>
+      <div class="delete-buttons">
+        <button type="button" class="delete-cancel" (click)="cancelarExclusao()">Cancelar</button>
+        <button type="button" class="delete-confirm" (click)="confirmarExclusao()">Sim, excluir</button>
+      </div>
+    </div>
+  }
+  @if (mensagemExclusao) {
+    <div class="success-banner" role="status">
+      <span>{{ mensagemExclusao }}</span>
+      <button type="button" aria-label="Dispensar mensagem" (click)="mensagemExclusao = ''">×</button>
+    </div>
+  }
+
+  <div class="table-card">
+    <div class="table-scroll">
+      <table>
+        <thead><tr>
+          <th scope="col">Cliente</th><th scope="col">Tipo de serviço</th><th scope="col">Data agendada</th>
+          <th scope="col">Status</th><th scope="col">Valor</th><th class="actions-title" scope="col">Ações</th>
+        </tr></thead>
+        <tbody>
+          @for (servico of paginados; track servico.id) {
+            <tr>
+              <td><span class="cliente-cell"><span class="cliente-avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>
+              </span><strong>{{ nomeCliente(servico.clienteId) }}</strong></span></td>
+              <td>{{ servico.titulo }}</td>
+              <td><span class="date-cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 2v6m10-6v6M3 10h18"/></svg>{{ formatarData(servico.dataInicio) }}</span></td>
+              <td><span class="status-badge" [class]=" 'status-badge ' + servico.status">{{ statusTexto(servico.status) }}</span></td>
+              <td class="money">{{ formatarValor(servico.valor) }}</td>
+              <td class="actions-cell"><div class="action-group">
+                <button type="button" class="icon-action" (click)="ver(servico)" [attr.aria-label]="'Ver detalhes de ' + servico.titulo" title="Visualizar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+                <a class="icon-action" [routerLink]="['/servicos', servico.id, 'editar']" [attr.aria-label]="'Editar ' + servico.titulo" title="Editar">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg>
+                </a>
+                <button type="button" class="icon-action danger" (click)="solicitarExclusao(servico)" [attr.aria-label]="'Excluir ' + servico.titulo" title="Excluir">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></svg>
+                </button>
+              </div></td>
+            </tr>
+          } @empty {
+            <tr><td class="empty-state" colspan="6">Nenhum serviço encontrado. Ajuste os filtros ou cadastre um novo serviço.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="table-footer">
+      <span>Mostrando {{ inicioExibicao }} a {{ fimExibicao }} de {{ filtrados.length }} serviços</span>
+      <nav class="pagination" aria-label="Paginação de serviços">
+        <button type="button" (click)="irParaPagina(pagina - 1)" [disabled]="pagina === 1">‹</button>
+        @for (numero of paginas; track numero) {
+          <button type="button" [class.selected]="pagina === numero" [attr.aria-current]="pagina === numero ? 'page' : null" (click)="irParaPagina(numero)">{{ numero }}</button>
+        }
+        <button type="button" (click)="irParaPagina(pagina + 1)" [disabled]="pagina === totalPaginas">›</button>
+      </nav>
+    </div>
+  </div>
+  <p class="demo-note">Modo de demonstração: os dados são armazenados apenas neste navegador, sem conexão com o MongoDB.</p>
+</section>
+
+@if (selecionado; as servico) {
+  <div class="modal-backdrop">
+    <section class="details-dialog" role="dialog" aria-modal="true" aria-labelledby="detalhes-servico-titulo">
+      <div class="modal-heading">
+        <h2 id="detalhes-servico-titulo">Detalhes do serviço</h2>
+        <button type="button" class="close-button" aria-label="Fechar" (click)="fechar()">×</button>
+      </div>
+      <dl>
+        <dt>Cliente</dt><dd>{{ nomeCliente(servico.clienteId) }}</dd>
+        <dt>Tipo de serviço</dt><dd>{{ servico.titulo }}</dd>
+        <dt>Descrição</dt><dd>{{ servico.descricao || 'Não informada' }}</dd>
+        <dt>Início do atendimento</dt><dd>{{ formatarData(servico.dataInicio) }}</dd>
+        <dt>Término previsto</dt><dd>{{ formatarData(servico.dataFim) }}</dd>
+        <dt>Status</dt><dd>{{ statusTexto(servico.status) }}</dd>
+        <dt>Valor do serviço</dt><dd>{{ formatarValor(servico.valor) }}</dd>
+      </dl>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" (click)="fechar()">Fechar</button>
+        <a class="btn btn-primary" [routerLink]="['/servicos', servico.id, 'editar']">Editar serviço</a>
+      </div>
+    </section>
+  </div>
+}

@@ -1,1 +1,67 @@
-<p>novo-recebimento works!</p>
+<section class="form-page">
+  <nav class="breadcrumbs" aria-label="Caminho da página">
+    <a routerLink="/recebimentos">Recebimentos</a><span aria-hidden="true">›</span>
+    <span>{{ editando ? 'Editar recebimento' : 'Novo recebimento' }}</span>
+  </nav>
+  <div class="heading">
+    <span class="heading-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg>
+    </span>
+    <div>
+      <h1>{{ editando ? 'Editar recebimento' : 'Novo recebimento' }}</h1>
+      <p>Registre valores recebidos ou pendentes dos serviços prestados.</p>
+    </div>
+  </div>
+
+  <form class="form-card" #form="ngForm" (ngSubmit)="salvar(form)" novalidate>
+    <h2>Dados do recebimento</h2>
+    <div class="form-grid">
+      <div class="field field-wide">
+        <label for="servicoId">Serviço e cliente <span class="required">*</span></label>
+        <select id="servicoId" name="servicoId" [(ngModel)]="dados.servicoId" #servicoModel="ngModel" required [attr.aria-invalid]="servicoModel.invalid && servicoModel.touched">
+          <option value="">Selecione um serviço</option>
+          @for (servico of servicos.servicos(); track servico.id) {
+            <option [value]="servico.id">{{ servico.titulo }} — {{ clienteDoServico(servico.id) }}</option>
+          }
+        </select>
+        @if (servicoModel.invalid && servicoModel.touched) { <small class="error">Selecione o serviço relacionado ao recebimento.</small> }
+        <small class="hint">Um serviço pode ter mais de um recebimento, como em pagamentos parciais.</small>
+      </div>
+      <div class="field">
+        <label for="data">Data do recebimento ou vencimento <span class="required">*</span></label>
+        <input id="data" name="data" type="date" [(ngModel)]="dados.data" #dataModel="ngModel" required [attr.aria-invalid]="dataModel.invalid && dataModel.touched">
+        @if (dataModel.invalid && dataModel.touched) { <small class="error">Informe uma data válida.</small> }
+      </div>
+      <div class="field">
+        <label for="formaPagamento">Forma de pagamento <span class="required">*</span></label>
+        <select id="formaPagamento" name="formaPagamento" [(ngModel)]="dados.formaPagamento" required>
+          @for (forma of formas; track forma.valor) { <option [value]="forma.valor">{{ forma.nome }}</option> }
+        </select>
+      </div>
+      <div class="field">
+        <label for="valor">Valor (R$) <span class="required">*</span></label>
+        <input id="valor" name="valor" type="number" [(ngModel)]="dados.valor" #valorModel="ngModel" min="0.01" step="0.01" required [attr.aria-invalid]="valorModel.invalid && valorModel.touched">
+        @if (valorModel.invalid && valorModel.touched) { <small class="error">Informe um valor maior que zero.</small> }
+      </div>
+      <div class="field">
+        <label for="status">Status <span class="required">*</span></label>
+        <select id="status" name="status" [(ngModel)]="dados.status" required>
+          @for (opcao of statusOptions; track opcao.valor) { <option [value]="opcao.valor">{{ opcao.nome }}</option> }
+        </select>
+      </div>
+      <div class="field field-wide">
+        <label for="observacoes">Observações <span class="optional">(opcional)</span></label>
+        <textarea id="observacoes" name="observacoes" [(ngModel)]="dados.observacoes" rows="3" placeholder="Informações adicionais sobre o recebimento"></textarea>
+      </div>
+    </div>
+
+    <div class="form-footer">
+      <span><span class="required">*</span> Campos obrigatórios</span>
+      <div class="buttons">
+        <a class="btn btn-secondary" routerLink="/recebimentos">Cancelar</a>
+        <button class="btn btn-primary" type="submit">{{ editando ? 'Salvar alterações' : 'Salvar recebimento' }}</button>
+      </div>
+    </div>
+  </form>
+  <p class="demo-note">Modo de demonstração: os registros são armazenados apenas neste navegador.</p>
+</section>

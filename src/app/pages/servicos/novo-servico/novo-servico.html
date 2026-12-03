@@ -1,1 +1,58 @@
-<p>novo-servico works!</p>
+<section class="servico-form-page">
+  <nav class="breadcrumbs" aria-label="Caminho da página"><a routerLink="/servicos">Serviços</a><span aria-hidden="true">›</span><span>{{ editando ? 'Editar serviço' : 'Novo serviço' }}</span></nav>
+  <div class="heading">
+    <span class="heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m14 7 3-3 3 3-3 3M4 20l9-9M5 4l15 15"/></svg></span>
+    <div><h1>{{ editando ? 'Editar serviço' : 'Novo serviço' }}</h1><p>Registre e organize as informações do atendimento.</p></div>
+  </div>
+  <form class="form-card" #form="ngForm" (ngSubmit)="salvar(form)" novalidate>
+    <h2>Dados do serviço</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label for="clienteId">Cliente <span class="required">*</span></label>
+        <select id="clienteId" name="clienteId" [(ngModel)]="servico.clienteId" required #clienteModel="ngModel" [attr.aria-invalid]="clienteModel.invalid && clienteModel.touched">
+          <option value="">Selecione um cliente</option>
+          @for (cliente of clientes.clientes(); track cliente.id) { <option [value]="cliente.id">{{ cliente.nome }}</option> }
+        </select>
+        @if (clienteModel.invalid && clienteModel.touched) { <small class="error">Selecione o cliente do serviço.</small> }
+        <small class="hint">Para cadastrar um cliente, utilize a página Clientes.</small>
+      </div>
+      <div class="field">
+        <label for="titulo">Tipo de serviço <span class="required">*</span></label>
+        <input id="titulo" name="titulo" [(ngModel)]="servico.titulo" required minlength="3" #tituloModel="ngModel" placeholder="Ex.: Montagem de guarda-roupa" [attr.aria-invalid]="tituloModel.invalid && tituloModel.touched">
+        @if (tituloModel.invalid && tituloModel.touched) { <small class="error">Informe o tipo de serviço (mínimo 3 caracteres).</small> }
+      </div>
+      <div class="field field-wide">
+        <label for="descricao">Descrição <span class="required">*</span></label>
+        <textarea id="descricao" name="descricao" [(ngModel)]="servico.descricao" required #descricaoModel="ngModel" rows="3" placeholder="Descreva o serviço de montagem..." [attr.aria-invalid]="descricaoModel.invalid && descricaoModel.touched"></textarea>
+        @if (descricaoModel.invalid && descricaoModel.touched) { <small class="error">Descreva o serviço.</small> }
+      </div>
+      <div class="field">
+        <label for="dataInicio">Data e hora do atendimento <span class="required">*</span></label>
+        <input type="datetime-local" id="dataInicio" name="dataInicio" [(ngModel)]="servico.dataInicio" required #inicioModel="ngModel" [attr.aria-invalid]="(inicioModel.invalid && inicioModel.touched) || erroDatas">
+        @if (inicioModel.invalid && inicioModel.touched) { <small class="error">Informe a data e o horário.</small> }
+      </div>
+      <div class="field">
+        <label for="dataFim">Término previsto <span class="optional">(opcional)</span></label>
+        <input type="datetime-local" id="dataFim" name="dataFim" [(ngModel)]="servico.dataFim" [attr.aria-invalid]="erroDatas">
+        @if (erroDatas) { <small class="error">O término não pode ser anterior ao início.</small> }
+      </div>
+      <div class="field">
+        <label for="status">Status <span class="required">*</span></label>
+        <select id="status" name="status" [(ngModel)]="servico.status" required>
+          @for (opcao of statusOptions; track opcao.value) { <option [value]="opcao.value">{{ opcao.label }}</option> }
+        </select>
+      </div>
+      <div class="field">
+        <label for="valor">Valor do serviço (R$) <span class="required">*</span></label>
+        <input type="number" id="valor" name="valor" [(ngModel)]="servico.valor" required min="0" step="0.01" #valorModel="ngModel" [attr.aria-invalid]="valorModel.invalid && valorModel.touched">
+        @if (valorModel.invalid && valorModel.touched) { <small class="error">Informe um valor igual ou superior a zero.</small> }
+        <small class="hint">Este valor não representa um recebimento confirmado.</small>
+      </div>
+    </div>
+    <div class="form-footer">
+      <span><span class="required">*</span> Campos obrigatórios</span>
+      <div class="buttons"><a routerLink="/servicos" class="btn btn-secondary">Cancelar</a><button class="btn btn-primary" type="submit">{{ editando ? 'Salvar alterações' : 'Salvar serviço' }}</button></div>
+    </div>
+  </form>
+  <p class="demo-note">Modo de demonstração: os dados ficam salvos somente neste navegador.</p>
+</section>

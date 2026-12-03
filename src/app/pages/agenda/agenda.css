@@ -1,0 +1,91 @@
+:host{display:block}
+.agenda-page{color:#422D1C;width:100%}
+.page-heading,.heading-title,.calendar-toolbar,.calendar-footer,.day-heading,.day-title,.appointment-card,.legend-row,.panel-heading,.panel-buttons,.reschedule-fields{display:flex;align-items:center}
+.page-heading{justify-content:space-between;gap:16px;min-height:56px;margin-bottom:26px}
+.heading-title{gap:15px;min-width:0}
+.heading-icon{display:grid;place-items:center;flex:0 0 56px;width:56px;height:56px;background:#F3DCC5;color:#562914;border-radius:12px}
+.heading-icon svg{width:30px;height:30px}
+h1{font-size:30px;line-height:1.12;margin:0 0 4px}
+.page-heading p{font-size:13px;margin:0;color:#6F5B4A}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 20px;border:1px solid transparent;border-radius:9px;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap}
+.btn-primary{background:#B34A19;color:#fff;box-shadow:0 3px 8px #56291418}
+.btn-primary:hover{background:#983C12}
+.btn-outline{background:#FFFAF5;border-color:#CDB49B;color:#562914}
+.btn-danger{background:#A83D10;color:#fff}
+.agenda-grid{display:grid;grid-template-columns:minmax(265px,315px) minmax(0,1fr);align-items:start;gap:14px}
+.agenda-sidebar{display:flex;flex-direction:column;gap:14px;min-width:0}
+.calendar-card,.legend-card,.day-panel{background:#FFFAF5;border:1px solid #E8D7C7;border-radius:12px;box-shadow:0 4px 16px #422d1c0b}
+.calendar-card{padding:16px}
+.calendar-toolbar{justify-content:space-between;margin-bottom:14px}
+.calendar-toolbar strong{font-size:15px}
+.calendar-toolbar button{width:34px;height:34px;border:0;border-radius:7px;background:transparent;font-size:26px;color:#562914}
+.calendar-toolbar button:hover{background:#F4E2CF}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.weekday{font-size:11px;text-align:center;font-weight:700;color:#826E5B;padding:5px 0}
+.calendar-day{border:1px solid transparent;background:transparent;min-height:38px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;font-size:13px;color:#422D1C;border-radius:7px}
+.calendar-day:hover{background:#F5E5D3}
+.calendar-day.outside{color:#B7A99B}
+.calendar-day.selected{background:#B34A19;color:#fff;font-weight:800}
+.calendar-day.today:not(.selected){border-color:#C17A48;font-weight:800}
+.day-dot{display:block;width:5px;height:5px;border-radius:50%;background:#C44C18}
+.calendar-day.selected .day-dot{background:#fff}
+.calendar-footer{justify-content:space-between;gap:6px;margin-top:12px;border-top:1px solid #EDDFD1;padding-top:12px;font-size:10px;color:#826E5B}
+.today-button{background:#F5E5D3;color:#562914;border:0;padding:7px 11px;border-radius:6px;font-size:11px;font-weight:700}
+.dot-key{display:inline-block;width:7px;height:7px;border-radius:50%;background:#C44C18;margin-right:4px}
+.legend-card{padding:17px 19px}
+.legend-card h2{margin:0 0 11px;font-size:14px}
+.legend-row{gap:12px;padding:10px 0;border-bottom:1px solid #F0E4D8}
+.legend-row:last-child{border-bottom:0;padding-bottom:0}
+.legend-dot{width:13px;height:13px;flex-shrink:0;border-radius:6px;background:#59A762;box-shadow:0 0 0 3px #59A76220}
+.legend-dot.em_andamento{background:#3586CF}.legend-dot.reagendado{background:#F29E18}.legend-dot.concluido{background:#AAA9A7}.legend-dot.cancelado{background:#C76961}
+.legend-row div{display:flex;flex-direction:column;gap:2px}
+.legend-row strong{font-size:12px}.legend-row small{font-size:10px;color:#826E5B}
+.day-panel{padding:17px;min-height:510px}
+.day-heading{justify-content:space-between;gap:12px;padding:2px 0 17px;border-bottom:1px solid #EBDED0}
+.day-title{gap:10px;min-width:0}
+.day-title svg{width:22px;height:22px;color:#9B4821;flex-shrink:0}
+.day-title h2{font-size:17px;line-height:1.35;margin:0}
+.count-label{font-size:12px;white-space:nowrap;color:#694E3C}
+.appointment-list{display:flex;flex-direction:column;gap:12px;padding-top:15px}
+.appointment-card{position:relative;gap:13px;min-height:94px;padding:14px 13px 14px 17px;border:1px solid #EEE2D8;border-left:4px solid #58A866;border-radius:10px;background:#FFFCF8;box-shadow:0 3px 10px #422d1c0b}
+.appointment-card.em_andamento{border-left-color:#3586CF}.appointment-card.reagendado{border-left-color:#F29E18}.appointment-card.concluido{border-left-color:#AAA9A7}.appointment-card.cancelado{border-left-color:#C76961}
+.time-box{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 65px;align-self:stretch;gap:7px;background:#F8EBDD;border-radius:8px;font-size:13px;font-weight:800}
+.time-box small{font-size:11px;font-weight:500}
+.appointment-details{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.appointment-details strong{font-size:14px}
+.appointment-details div{display:flex;align-items:center;gap:6px;color:#6C5440;font-size:11px;overflow-wrap:anywhere}
+.appointment-details svg{width:14px;height:14px;flex:0 0 14px;color:#8E431A}
+.status-pill{flex:0 0 auto;border-radius:20px;min-width:84px;padding:7px 10px;background:#D8EFD1;color:#286436;text-align:center;font-size:10px;font-weight:700}
+.status-pill.em_andamento{background:#D7E8FA;color:#245C92}
+.status-pill.reagendado{background:#FCE7B9;color:#835200}
+.status-pill.concluido{background:#E4E4E4;color:#555}
+.status-pill.cancelado{background:#F4D9D8;color:#8B3130}
+.actions{position:relative;align-self:center}
+.actions-button{border:0;border-radius:7px;background:transparent;color:#562914;font-size:23px;width:30px;height:34px}
+.actions-button:hover{background:#F3E2D0}
+.actions-menu{position:absolute;z-index:30;right:0;top:100%;display:flex;flex-direction:column;min-width:210px;padding:7px;background:#FFFAF5;border:1px solid #DDC8B5;border-radius:9px;box-shadow:0 9px 22px #422d1c28}
+.actions-menu button,.actions-menu a{border:0;padding:10px 12px;text-align:left;background:transparent;color:#422D1C;text-decoration:none;font-size:12px;border-radius:5px;white-space:nowrap}
+.actions-menu button:hover,.actions-menu a:hover{background:#F3E2D0}
+.actions-menu .danger{color:#A83D10}
+.empty-day{display:flex;flex-direction:column;align-items:center;text-align:center;padding:64px 10px;color:#826E5B}
+.empty-day span{font-size:47px;color:#CDA88A}
+.empty-day h3{margin:12px 0 5px;font-size:16px;color:#422D1C}
+.empty-day p{margin:0 0 17px;font-size:12px}
+.empty-day a{font-size:12px;font-weight:700;color:#A83D10}
+.inline-panel,.success-banner{margin:15px 0 0;border-radius:10px;border:1px solid #DBAB84;background:#FFF4E9;padding:17px}
+.panel-heading{justify-content:space-between;gap:10px}
+.panel-heading h2{font-size:16px;margin:0 0 5px}
+.panel-heading p{font-size:12px;margin:0;color:#826E5B}
+.close-action{border:0;background:transparent;color:#562914;font-size:25px}
+.reschedule-fields{flex-wrap:wrap;align-items:flex-start;gap:14px;margin:18px 0}
+.reschedule-fields label{display:flex;flex-direction:column;gap:7px;font-weight:700;font-size:12px}
+.reschedule-fields input{height:42px;border:1px solid #CDB49B;background:#FFFCF9;padding:8px;border-radius:7px;color:#422D1C;font:inherit}
+.field-error{font-size:12px;color:#A52719}
+.panel-buttons{justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.success-banner{display:flex;align-items:center;justify-content:space-between;background:#EFF7EA;border-color:#ABD09E;color:#2D5A30;font-size:13px;margin:0 0 15px}
+.success-banner button{border:0;background:transparent;font-size:23px;color:inherit}
+.demo-note{font-size:11px;color:#826E5B;margin-top:15px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #A83D10;outline-offset:3px}
+@media(max-width:1100px){.agenda-grid{grid-template-columns:minmax(230px,285px) minmax(0,1fr)}.appointment-card{flex-wrap:wrap}.status-pill{margin-left:auto}}
+@media(max-width:850px){.agenda-grid{grid-template-columns:1fr}.agenda-sidebar{display:grid;grid-template-columns:1fr 1fr;align-items:start}.day-panel{min-height:260px}}
+@media(max-width:620px){.page-heading{flex-wrap:wrap}.page-heading .btn{margin-left:71px}.agenda-sidebar{grid-template-columns:1fr}.day-heading{align-items:flex-start;flex-direction:column}.appointment-card{gap:9px}.time-box{flex-basis:56px}.appointment-details{flex-basis:calc(100% - 96px)}}
