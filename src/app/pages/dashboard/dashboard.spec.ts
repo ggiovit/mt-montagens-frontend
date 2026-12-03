@@ -20,7 +20,10 @@ describe('Dashboard', () => {
 
     expect(dashboard.resumo().clientes).toBe(clientes.clientes().length);
     expect(dashboard.resumo().servicos).toBe(servicos.servicos().length);
-    expect(dashboard.resumo().recebimentosMes).toBeGreaterThanOrEqual(0);
+    const esperado = recebimentos.recebimentos()
+      .filter(item => item.status === 'concluido')
+      .reduce((total, item) => total + item.valor, 0);
+    expect(dashboard.resumo().totalRecebido).toBe(esperado);
     expect(dashboard.atividades().length).toBeLessThanOrEqual(5);
     expect(dashboard.totalRecebimentosFormatado()).toContain('R$');
     expect(recebimentos.recebimentos()).toBeDefined();

@@ -51,8 +51,8 @@ export class Dashboard {
         const data = new Date(servico.dataInicio);
         return !Number.isNaN(data.getTime()) && data >= inicioSemana && data < fimSemana;
       }).length,
-      recebimentosMes: recebimentos
-        .filter(item => item.status === 'concluido' && this.noMesAtual(item.data))
+      totalRecebido: recebimentos
+        .filter(item => item.status === 'concluido')
         .reduce((total, item) => total + item.valor, 0)
     };
   });
@@ -114,7 +114,7 @@ export class Dashboard {
   });
 
   readonly totalRecebimentosFormatado = computed(() =>
-    this.resumo().recebimentosMes.toLocaleString('pt-BR', {
+    this.resumo().totalRecebido.toLocaleString('pt-BR', {
       style: 'currency', currency: 'BRL'
     })
   );
@@ -131,11 +131,6 @@ export class Dashboard {
       cancelado: 'Cancelado'
     };
     return nomes[status];
-  }
-
-  private noMesAtual(data: string): boolean {
-    const anoMes = this.hoje.getFullYear() + '-' + String(this.hoje.getMonth() + 1).padStart(2, '0');
-    return data.slice(0, 7) === anoMes;
   }
 
   private dataValida(data: string): boolean {
