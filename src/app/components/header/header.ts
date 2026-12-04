@@ -33,8 +33,7 @@ export class Header {
     { nome: 'Clientes', rota: '/clientes', termos: ['clientes', 'cliente'] },
     { nome: 'Serviços', rota: '/servicos', termos: ['serviços', 'servicos', 'serviço', 'servico'] },
     { nome: 'Agenda', rota: '/agenda', termos: ['agenda', 'agendamento', 'agendamentos', 'calendario', 'calendário'] },
-    { nome: 'Recebimentos', rota: '/recebimentos', termos: ['recebimentos', 'recebimento', 'pagamento', 'pagamentos'] },
-    { nome: 'Configurações', rota: '/configuracoes', termos: ['configurações', 'configuracoes', 'configuração', 'configuracao'] }
+    { nome: 'Recebimentos', rota: '/recebimentos', termos: ['recebimentos', 'recebimento', 'pagamento', 'pagamentos'] }
   ];
 
   get paginasEncontradas() {
