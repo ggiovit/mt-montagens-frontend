@@ -1,16 +1,17 @@
 
-import { Component, ElementRef, ViewChild, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 
 import {
   LucideWrench,
   LucideLock,
-  LucideMail,
+  LucideUserRound,
   LucideEye,
   LucideEyeOff,
   LucideArrowRight
 } from '@lucide/angular';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -18,7 +19,7 @@ import {
     ReactiveFormsModule,
     LucideWrench,
     LucideLock,
-    LucideMail,
+    LucideUserRound,
     LucideEye,
     LucideEyeOff,
     LucideArrowRight,
@@ -28,25 +29,25 @@ import {
 }) 
 
 export class Login {
-  @ViewChild('recuperacaoDialog') private recuperacaoDialog!: ElementRef<HTMLDialogElement>;
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private readonly authService = inject(AuthService);
 
   mostrarSenha = signal(false);
   enviado = signal(false);
+  carregando = signal(false);
+  erro = signal('');
 
   form = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
+    username: ['', Validators.required],
     senha: ['', Validators.required],
     lembrar: [false]
   });
 
-  abrirRecuperacao(): void {
-    this.recuperacaoDialog.nativeElement.showModal();
-  }
-
-  fecharRecuperacao(): void {
-    this.recuperacaoDialog.nativeElement.close();
+  constructor() {
+    const lembrar = localStorage.getItem('lembrar-login') === 'true';
+    const username = localStorage.getItem('login-username') ?? '';
+    this.form.patchValue({ lembrar, username });
   }
 
   alternarSenha() {
@@ -59,8 +60,19 @@ export class Login {
     if (this.form.invalid) {
       return;
     }
-
-    // integração com a API de login.
-    void this.router.navigate(['/dashboard']);
+    this.carregando.set(true);
+    this.erro.set('');
+    const { username, senha, lembrar } = this.form.getRawValue();
+    if (lembrar) {
+      localStorage.setItem('lembrar-login', 'true');
+      localStorage.setItem('login-username', username);
+    } else {
+      localStorage.removeItem('lembrar-login');
+      localStorage.removeItem('login-username');
+    }
+    this.authService.login({ username, password: senha }).subscribe({
+      next: () => { this.carregando.set(false); void this.router.navigate(['/dashboard']); },
+      error: () => { this.carregando.set(false); this.erro.set('Usuário ou senha inválidos.'); }
+    });
   }
 }

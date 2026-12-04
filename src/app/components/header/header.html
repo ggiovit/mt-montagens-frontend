@@ -2,26 +2,6 @@
 
   <!-- Barra de pesquisa -->
   <div class="header-search" role="search">
-    <div class="search-container">
-
-    <svg lucideSearch
-      [size]="19"
-      [strokeWidth]="1.8"
-      aria-hidden="true"></svg>
-
-    <input
-      type="search"
-      class="search-input"
-      placeholder="Buscar páginas, clientes, serviços ou recebimentos..."
-      aria-label="Buscar páginas, clientes, serviços ou recebimentos"
-      autocomplete="off"
-      [ngModel]="buscaGlobal.termo()"
-      (ngModelChange)="alterarPesquisa($event)"
-      (focus)="resultadosAbertos = !!buscaGlobal.termo().trim()"
-      (keydown.enter)="buscarComEnter()"
-      (keydown.escape)="resultadosAbertos = false">
-    </div>
-
     @if (resultadosAbertos && buscaGlobal.termo().trim()) {
       <div class="search-results" aria-label="Resultados da pesquisa">
         @if (paginasEncontradas.length) {
@@ -127,7 +107,6 @@
               </div>
             }
           </div>
-          <p class="notifications-footnote">Avisos calculados ao acessar o sistema. Não são notificações push.</p>
         </section>
       }
     </div>

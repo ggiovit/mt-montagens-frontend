@@ -69,26 +69,26 @@
 
       <div class="campo">
 
-        <label for="email">E-mail</label>
+        <label for="username">Usuário</label>
 
         <div class="entrada">
 
-          <svg class="icone" lucideMail [size]="20"></svg>
+          <svg class="icone" lucideUserRound [size]="20"></svg>
 
           <input
-            id="email"
-            type="email"
-            formControlName="email"
+            id="username"
+            type="text"
+            formControlName="username"
             autocomplete="username"
-            placeholder="exemplo@mtmontagens.com"
-            [attr.aria-invalid]="enviado() && form.controls.email.invalid"
+            placeholder="Digite seu usuário"
+            [attr.aria-invalid]="enviado() && form.controls.username.invalid"
           >
 
         </div>
 
-        @if (enviado() && form.controls.email.invalid) {
+        @if (enviado() && form.controls.username.invalid) {
           <small class="erro" role="alert">
-            Informe um e-mail válido.
+            Informe seu usuário.
           </small>
         }
 
@@ -145,20 +145,19 @@
           Lembrar de mim
         </label>
 
-        <button type="button" class="link-recuperacao" (click)="abrirRecuperacao()">
-          Esqueci minha senha
-        </button>
 
       </div>
 
 
       <button type="submit" class="entrar">
 
-        Entrar
+        {{ carregando() ? 'Entrando...' : 'Entrar' }}
 
         <svg lucideArrowRight [size]="20"></svg>
 
       </button>
+
+      @if (erro()) { <p class="erro" role="alert">{{ erro() }}</p> }
 
 
       <p class="aviso">
@@ -170,18 +169,3 @@
   </section>
 
 </div>
-
-
-<dialog #recuperacaoDialog class="recuperacao-dialog" aria-labelledby="recuperacao-titulo" aria-describedby="recuperacao-descricao">
-  <div class="recuperacao-conteudo">
-    <div class="recuperacao-topo">
-      <span class="recuperacao-icone" aria-hidden="true"><svg lucideLock [size]="27"></svg></span>
-      <button type="button" class="recuperacao-fechar" aria-label="Fechar recuperação de acesso" (click)="fecharRecuperacao()">×</button>
-    </div>
-    <h2 id="recuperacao-titulo">Recuperação de acesso</h2>
-    <p id="recuperacao-descricao">A recuperação automática de senha por e-mail ainda não está disponível nesta versão da MT Montagens.</p>
-    <p>Para recuperar o acesso, entre em contato com o responsável técnico pelo sistema para solicitar a redefinição da senha.</p>
-    <div class="recuperacao-aviso" role="note">Nenhum e-mail será enviado por esta tela. A recuperação segura será disponibilizada após a integração com a API de autenticação.</div>
-    <button type="button" class="recuperacao-voltar" (click)="fecharRecuperacao()">Voltar ao login</button>
-  </div>
-</dialog>

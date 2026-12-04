@@ -1,139 +1,69 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ClientesStore } from '../clientes/clientes-store.service';
-import { Servico, ServicosStore, StatusServico } from '../servicos/servicos-store.service';
-import { RecebimentosStore } from '../recebimentos/recebimentos-store.service';
+import { Cliente } from '../../services/cliente.service';
+import { DashboardService } from '../../services/dashboard.service';
+import { Servico, StatusServico } from '../../services/servico.service';
 
-interface AgendamentoDashboard {
-  id: string;
-  data: string;
-  servico: string;
-  cliente: string;
-  horario: string;
-  status: string;
-}
-
-interface AtividadeDashboard {
-  id: string;
-  tipo: 'servico' | 'recebimento';
-  titulo: string;
-  descricao: string;
-  data: string;
-}
+interface AgendamentoDashboard { id: string; data: string; servico: string; cliente: string; horario: string; status: string; }
+interface AtividadeDashboard { id: string; tipo: 'servico' | 'recebimento'; titulo: string; descricao: string; data: string; }
 
 @Component({
-  selector: 'app-dashboard',
-  standalone: true,
-  imports: [RouterLink, DatePipe],
-  templateUrl: './dashboard.html',
-  styleUrl: './dashboard.css'
+  selector: 'app-dashboard', standalone: true, imports: [RouterLink, DatePipe],
+  templateUrl: './dashboard.html', styleUrl: './dashboard.css'
 })
-export class Dashboard {
-  private readonly clientesStore = inject(ClientesStore);
-  private readonly servicosStore = inject(ServicosStore);
-  private readonly recebimentosStore = inject(RecebimentosStore);
+export class Dashboard implements OnInit {
+  private readonly dashboardService = inject(DashboardService);
   private readonly hoje = new Date();
+  readonly clientes = signal<Cliente[]>([]);
+  readonly servicos = signal<Servico[]>([]);
+  readonly carregando = signal(false);
+  readonly erro = signal('');
+
+  ngOnInit(): void {
+    this.carregando.set(true);
+    this.dashboardService.carregar().subscribe({
+      next: dados => { this.clientes.set(dados.clientes); this.servicos.set(dados.servicos); this.carregando.set(false); },
+      error: () => { this.erro.set('Não foi possível carregar os dados do dashboard.'); this.carregando.set(false); }
+    });
+  }
 
   readonly resumo = computed(() => {
-    const servicos = this.servicosStore.servicos();
-    const recebimentos = this.recebimentosStore.recebimentos();
     const inicioSemana = new Date(this.hoje.getFullYear(), this.hoje.getMonth(), this.hoje.getDate());
     inicioSemana.setDate(inicioSemana.getDate() - (inicioSemana.getDay() + 6) % 7);
-    const fimSemana = new Date(inicioSemana);
-    fimSemana.setDate(fimSemana.getDate() + 7);
-
+    const fimSemana = new Date(inicioSemana); fimSemana.setDate(fimSemana.getDate() + 7);
+    const servicos = this.servicos();
     return {
-      clientes: this.clientesStore.clientes().length,
+      clientes: this.clientes().length,
       servicos: servicos.length,
-      agendamentosSemana: servicos.filter(servico => {
-        if (servico.status === 'cancelado') return false;
-        const data = new Date(servico.dataInicio);
-        return !Number.isNaN(data.getTime()) && data >= inicioSemana && data < fimSemana;
-      }).length,
-      totalRecebido: recebimentos
-        .filter(item => item.status === 'concluido')
-        .reduce((total, item) => total + item.valor, 0)
+      agendamentosSemana: servicos.filter(item => item.status !== 'cancelado' && this.entreDatas(item.dataInicio, inicioSemana, fimSemana)).length,
+      totalRecebido: servicos.filter(item => item.status === 'concluido').reduce((total, item) => total + (item.valor ?? 0), 0)
     };
   });
 
   readonly agendamentos = computed<AgendamentoDashboard[]>(() => {
     const inicio = new Date(this.hoje.getFullYear(), this.hoje.getMonth(), this.hoje.getDate());
-    return this.servicosStore.servicos()
-      .filter(item => {
-        if (item.status === 'concluido' || item.status === 'cancelado') return false;
-        const data = new Date(item.dataInicio);
-        return !Number.isNaN(data.getTime()) && data >= inicio;
-      })
-      .sort((a, b) => a.dataInicio.localeCompare(b.dataInicio))
-      .slice(0, 5)
-      .map(item => ({
-        id: item.id,
-        data: item.dataInicio,
-        servico: item.titulo,
-        cliente: this.nomeCliente(item),
-        horario: item.dataInicio.split('T')[1]?.slice(0, 5) ?? '—',
-        status: this.statusTexto(item.status)
+    return this.servicos().filter(item => item.status !== 'concluido' && item.status !== 'cancelado' && new Date(item.dataInicio) >= inicio)
+      .sort((a, b) => a.dataInicio.localeCompare(b.dataInicio)).slice(0, 5).map(item => ({
+        id: item.id, data: item.dataInicio, servico: item.titulo, cliente: this.nomeCliente(item),
+        horario: item.dataInicio.split('T')[1]?.slice(0, 5) ?? '—', status: this.statusTexto(item.status)
       }));
   });
 
-  // Os registros existentes não têm data de criação. Somente eventos com data
-  // registrada são exibidos, sem inventar um histórico de cadastros.
-  readonly atividades = computed<AtividadeDashboard[]>(() => {
-    const servicos = this.servicosStore.servicos();
-    const eventos: AtividadeDashboard[] = [];
+  readonly atividades = computed<AtividadeDashboard[]>(() => this.servicos()
+    .filter(item => this.dataValida(item.updatedAt ?? item.createdAt ?? item.dataInicio))
+    .map(item => ({
+      id: 'servico-' + item.id,
+      tipo: (item.status === 'concluido' ? 'recebimento' : 'servico') as 'servico' | 'recebimento',
+      titulo: item.status === 'concluido' ? 'Recebimento concluído' : 'Serviço atualizado',
+      descricao: item.titulo + ' · ' + this.nomeCliente(item),
+      data: item.updatedAt ?? item.createdAt ?? item.dataInicio
+    })).sort((a, b) => b.data.localeCompare(a.data)).slice(0, 5));
 
-    for (const item of this.recebimentosStore.recebimentos()) {
-      if (!this.dataValida(item.data)) continue;
-      const servico = servicos.find(s => s.id === item.servicoId);
-      eventos.push({
-        id: 'recebimento-' + item.id,
-        tipo: 'recebimento',
-        titulo: item.status === 'concluido' ? 'Recebimento concluído' : 'Recebimento pendente',
-        descricao: (servico?.titulo ?? 'Serviço não encontrado') + ' · ' +
-          item.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }),
-        // Data de recebimento ou vencimento, não data de criação do cadastro.
-        data: item.data + 'T12:00:00'
-      });
-    }
+  readonly totalRecebimentosFormatado = computed(() => this.resumo().totalRecebido.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }));
 
-    for (const servico of servicos) {
-      for (const [indice, mudanca] of servico.historico.entries()) {
-        if (!this.dataValida(mudanca.data)) continue;
-        eventos.push({
-          id: 'status-' + servico.id + '-' + indice,
-          tipo: 'servico',
-          titulo: 'Status do serviço: ' + this.statusTexto(mudanca.status),
-          descricao: servico.titulo + ' · ' + this.nomeCliente(servico),
-          data: mudanca.data
-        });
-      }
-    }
-
-    return eventos.sort((a, b) => b.data.localeCompare(a.data)).slice(0, 5);
-  });
-
-  readonly totalRecebimentosFormatado = computed(() =>
-    this.resumo().totalRecebido.toLocaleString('pt-BR', {
-      style: 'currency', currency: 'BRL'
-    })
-  );
-
-  private nomeCliente(servico: Servico): string {
-    return this.clientesStore.encontrar(servico.clienteId)?.nome ?? 'Cliente não encontrado';
-  }
-
-  private statusTexto(status: StatusServico): string {
-    const nomes: Record<StatusServico, string> = {
-      agendado: 'Agendado',
-      em_andamento: 'Em andamento',
-      concluido: 'Concluído',
-      cancelado: 'Cancelado'
-    };
-    return nomes[status];
-  }
-
-  private dataValida(data: string): boolean {
-    return !Number.isNaN(new Date(data).getTime());
-  }
+  private nomeCliente(servico: Servico): string { return this.clientes().find(item => item.id === servico.clienteId)?.nome ?? 'Cliente não encontrado'; }
+  private statusTexto(status: StatusServico): string { return ({ agendado: 'Agendado', em_andamento: 'Em andamento', concluido: 'Concluído', cancelado: 'Cancelado' } as Record<StatusServico, string>)[status]; }
+  private dataValida(data?: string): boolean { return !!data && !Number.isNaN(new Date(data).getTime()); }
+  private entreDatas(valor: string, inicio: Date, fim: Date): boolean { const data = new Date(valor); return !Number.isNaN(data.getTime()) && data >= inicio && data < fim; }
 }
