@@ -29,11 +29,25 @@ export class Recebimentos implements OnInit {
   mensagemExclusao = '';
 
   ngOnInit(): void {
+    // Reage a mudanças de ID mesmo quando o Angular reutiliza esta página.
+    this.route.paramMap.subscribe(() => this.sincronizarDetalhesComRota());
+    this.route.queryParamMap.subscribe(() => this.sincronizarDetalhesComRota());
     this.carregando.set(true);
     this.servicoService.listar().subscribe({
-      next: resposta => { this.servicos.set(resposta.data ?? []); this.carregando.set(false); },
+      next: resposta => {
+        this.servicos.set(resposta.data ?? []);
+        this.carregando.set(false);
+        this.sincronizarDetalhesComRota();
+      },
       error: () => { this.erro.set('Não foi possível carregar os dados financeiros.'); this.carregando.set(false); }
     });
+  }
+
+  private sincronizarDetalhesComRota(): void {
+    const id = this.route.snapshot.paramMap.get('id')
+      ?? this.route.snapshot.queryParamMap.get('detalhe');
+    const servico = id ? this.servicos().find(item => item.id === id) : undefined;
+    this.selecionado = servico ? this.comoRecebimento(servico) : null;
   }
 
   private comoRecebimento(servico: Servico): Recebimento {
