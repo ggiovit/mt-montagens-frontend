@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
   LucideHammer, LucideHouse, LucideUsers, LucideWrench,
-  LucideCalendarDays, LucideCoins, LucideSettings
+  LucideCalendarDays, LucideCoins
 } from '@lucide/angular';
 
 @Component({
@@ -10,7 +10,7 @@ import {
   standalone: true,
   imports: [
     RouterLink, RouterLinkActive, LucideHammer, LucideHouse, LucideUsers,
-    LucideWrench, LucideCalendarDays, LucideCoins, LucideSettings
+    LucideWrench, LucideCalendarDays, LucideCoins
   ],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css'
@@ -21,7 +21,6 @@ export class Sidebar {
     { label: 'Clientes', route: '/clientes' },
     { label: 'Serviços', route: '/servicos' },
     { label: 'Agenda', route: '/agenda' },
-    { label: 'Recebimentos', route: '/recebimentos' },
-    { label: 'Configurações', route: '/configuracoes' }
+    { label: 'Recebimentos', route: '/recebimentos' }
   ];
 }
