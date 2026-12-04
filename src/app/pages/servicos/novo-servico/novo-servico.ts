@@ -19,6 +19,9 @@ export class NovoServico implements OnInit {
   private readonly router = inject(Router);
 
   idEdicao: string | null = null;
+  private dataInicioOriginal = '';
+  private dataFimOriginal = '';
+  private statusOriginal: StatusServico = 'agendado';
   erroDatas = false;
   clientes = signal<Cliente[]>([]);
   carregando = signal(false);
@@ -59,6 +62,9 @@ export class NovoServico implements OnInit {
             status: atual.status,
             valor: atual.valor ?? 0
           };
+          this.dataInicioOriginal = this.servico.dataInicio;
+          this.dataFimOriginal = this.servico.dataFim ?? '';
+          this.statusOriginal = atual.status;
           this.carregando.set(false);
         },
         error: () => { this.carregando.set(false); void this.router.navigate(['/servicos']); }
@@ -74,13 +80,33 @@ export class NovoServico implements OnInit {
     }
     this.salvando.set(true);
     this.erro.set('');
-    const dados: CriarServicoRequest = { ...this.servico, dataFim: this.servico.dataFim || undefined, valor: Number(this.servico.valor) };
-    const requisicao$ = this.idEdicao
-      ? this.servicoService.atualizar(this.idEdicao, dados)
+    const id = this.idEdicao;
+    const dados: CriarServicoRequest = {
+      clienteId: this.servico.clienteId,
+      titulo: this.servico.titulo,
+      descricao: this.servico.descricao,
+      dataInicio: this.servico.dataInicio,
+      dataFim: this.servico.dataFim || undefined,
+      valor: Number(this.servico.valor)
+    };
+    const alterouDatas = id !== null && (
+      this.servico.dataInicio !== this.dataInicioOriginal ||
+      (this.servico.dataFim ?? '') !== this.dataFimOriginal
+    );
+    const alterouStatus = id !== null && this.servico.status !== this.statusOriginal;
+    const requisicao$ = id
+      ? this.servicoService.atualizar(id, dados)
       : this.servicoService.criar(dados);
     requisicao$.pipe(
-      switchMap(resposta => this.idEdicao
-        ? this.servicoService.alterarStatus(this.idEdicao, this.servico.status)
+      // A API não atualiza datas pelo PUT: o reagendamento exige PATCH próprio.
+      switchMap(resposta => id && alterouDatas
+        ? this.servicoService.reagendar(id, {
+            dataInicio: this.servico.dataInicio,
+            dataFim: this.servico.dataFim || ''
+          })
+        : of(resposta)),
+      switchMap(resposta => id && alterouStatus
+        ? this.servicoService.alterarStatus(id, this.servico.status)
         : of(resposta))
     ).subscribe({
       next: () => { this.salvando.set(false); void this.router.navigate(['/servicos']); },
