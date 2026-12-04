@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
+import { Cliente, ClienteService } from '../../../services/cliente.service';
 import { Servico, ServicoService } from '../../../services/servico.service';
 import { DadosRecebimento, StatusRecebimento } from '../recebimentos-store.service';
 
@@ -14,7 +15,9 @@ import { DadosRecebimento, StatusRecebimento } from '../recebimentos-store.servi
 })
 export class NovoRecebimento implements OnInit {
   readonly servicoService = inject(ServicoService);
+  private readonly clienteService = inject(ClienteService);
   readonly servicos = signal<Servico[]>([]);
+  readonly clientes = signal<Cliente[]>([]);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -38,15 +41,17 @@ export class NovoRecebimento implements OnInit {
 
   clienteDoServico(id: string): string {
     const servico = this.servicos().find(item => item.id === id);
-    return servico?.clienteId ? 'Cliente vinculado ao serviço' : 'Cliente não informado';
+    if (!servico?.clienteId) return 'Cliente não informado';
+    return this.clientes().find(cliente => cliente.id === String(servico.clienteId))?.nome ?? 'Cliente não encontrado';
   }
 
   ngOnInit(): void {
     const id = this.route.snapshot.paramMap.get('id');
     this.carregando.set(true);
-    this.servicoService.listar().subscribe({
+    forkJoin({ servicos: this.servicoService.listar(), clientes: this.clienteService.listar() }).subscribe({
       next: resposta => {
-        this.servicos.set(resposta.data ?? []);
+        this.servicos.set(resposta.servicos.data ?? []);
+        this.clientes.set(resposta.clientes.data ?? []);
         this.carregando.set(false);
         if (!id) return;
         const existente = this.servicos().find(servico => servico.id === id);

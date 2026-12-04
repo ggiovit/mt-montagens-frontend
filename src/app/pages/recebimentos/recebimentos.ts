@@ -1,5 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { forkJoin } from 'rxjs';
+import { Cliente, ClienteService } from '../../services/cliente.service';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Servico, ServicoService, StatusServico } from '../../services/servico.service';
 import { Recebimento, StatusRecebimento } from './recebimentos-store.service';
@@ -13,9 +15,11 @@ import { Recebimento, StatusRecebimento } from './recebimentos-store.service';
 })
 export class Recebimentos implements OnInit {
   private readonly servicoService = inject(ServicoService);
+  private readonly clienteService = inject(ClienteService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   readonly servicos = signal<Servico[]>([]);
+  readonly clientes = signal<Cliente[]>([]);
   readonly carregando = signal(false);
   readonly erro = signal('');
 
@@ -33,9 +37,10 @@ export class Recebimentos implements OnInit {
     this.route.paramMap.subscribe(() => this.sincronizarDetalhesComRota());
     this.route.queryParamMap.subscribe(() => this.sincronizarDetalhesComRota());
     this.carregando.set(true);
-    this.servicoService.listar().subscribe({
+    forkJoin({ servicos: this.servicoService.listar(), clientes: this.clienteService.listar() }).subscribe({
       next: resposta => {
-        this.servicos.set(resposta.data ?? []);
+        this.servicos.set(resposta.servicos.data ?? []);
+        this.clientes.set(resposta.clientes.data ?? []);
         this.carregando.set(false);
         this.sincronizarDetalhesComRota();
       },
@@ -88,7 +93,8 @@ export class Recebimentos implements OnInit {
 
   nomeCliente(item: Recebimento): string {
     const servico = this.servicos().find(itemServico => itemServico.id === item.servicoId);
-    return servico?.clienteId ? 'Cliente vinculado ao serviço' : 'Cliente não informado';
+    if (!servico?.clienteId) return 'Cliente não informado';
+    return this.clientes().find(cliente => cliente.id === String(servico.clienteId))?.nome ?? 'Cliente não encontrado';
   }
 
   nomeServico(item: Recebimento): string {
