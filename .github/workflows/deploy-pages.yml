@@ -28,7 +28,7 @@ jobs:
           cache: npm
 
       - name: Instalar dependências
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Compilar aplicação
         run: npm run build -- --base-href /mt-montagens-frontend/
