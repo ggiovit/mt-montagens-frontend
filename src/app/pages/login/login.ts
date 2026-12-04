@@ -61,6 +61,6 @@ export class Login {
     }
 
     // integração com a API de login.
-    this.router.navigate(['/agenda']);
+    void this.router.navigate(['/dashboard']);
   }
 }
