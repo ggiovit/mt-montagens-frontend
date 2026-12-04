@@ -112,6 +112,8 @@ export class Header {
   }
 
   abrirNotificacao(rota: string): void {
+    const aviso = this.notificacoes.avisos().find(item => item.rota === rota);
+    if (aviso) this.notificacoes.marcarComoLida(aviso.id);
     this.notificacoesAbertas = false;
     void this.router.navigateByUrl(rota);
   }

@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { of, switchMap } from 'rxjs';
 import { Cliente, ClienteService } from '../../../services/cliente.service';
 import { CriarServicoRequest, ServicoService, StatusServico } from '../../../services/servico.service';
 
@@ -77,7 +78,11 @@ export class NovoServico implements OnInit {
     const requisicao$ = this.idEdicao
       ? this.servicoService.atualizar(this.idEdicao, dados)
       : this.servicoService.criar(dados);
-    requisicao$.subscribe({
+    requisicao$.pipe(
+      switchMap(resposta => this.idEdicao
+        ? this.servicoService.alterarStatus(this.idEdicao, this.servico.status)
+        : of(resposta))
+    ).subscribe({
       next: () => { this.salvando.set(false); void this.router.navigate(['/servicos']); },
       error: () => { this.salvando.set(false); this.erro.set('Não foi possível salvar o serviço.'); }
     });

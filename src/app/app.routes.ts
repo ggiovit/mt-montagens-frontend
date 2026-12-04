@@ -10,11 +10,12 @@ import { Recebimentos } from './pages/recebimentos/recebimentos';
 import { NovoRecebimento } from './pages/recebimentos/novo-recebimento/novo-recebimento';
 import { Configuracoes } from './pages/configuracoes/configuracoes';
 import { Login } from './pages/login/login';
+import { authGuard, guestGuard } from './services/auth.guard';
 
 export const routes: Routes = [
-  { path: 'login', component: Login },
+  { path: 'login', component: Login, canActivate: [guestGuard] },
   {
-    path: '', component: Layout, children: [
+    path: '', component: Layout, canActivate: [authGuard], children: [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: Dashboard },
       { path: 'clientes', component: Clientes },
